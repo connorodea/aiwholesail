@@ -27,9 +27,11 @@ import { useFavorites } from '@/hooks/useFavorites';
 import { stripe } from '@/lib/api-client';
 import { toast } from 'sonner';
 import { AIWholesailLogo } from '@/components/AIWholesailLogo';
+import { AGENT_HOME_ENABLED } from '@/lib/investment-research';
 
 const navItems = [
-  { href: '/app', label: 'Search', icon: IconSearch },
+  { href: AGENT_HOME_ENABLED ? '/app' : '/app/agents', label: 'Agents', icon: IconBrain },
+  { href: AGENT_HOME_ENABLED ? '/app/search' : '/app', label: 'Search', icon: IconSearch },
   { href: '/app/analyzer', label: 'Analyzer', icon: IconBrain },
   { href: '/app/pipeline', label: 'Pipeline', icon: IconLayoutKanban },
   { href: '/app/buyers', label: 'Buyers', icon: IconUsers },
@@ -102,7 +104,11 @@ export function DashboardNav() {
             {/* Desktop Nav */}
             <div className="hidden lg:flex items-center gap-0.5">
               {navItems.map((item) => {
-                const isActive = location.pathname === item.href;
+                const isActive = item.label === 'Agents'
+                  ? location.pathname === '/app/agents' || (AGENT_HOME_ENABLED && location.pathname === '/app' && !new URLSearchParams(location.search).has('mode') && !new URLSearchParams(location.search).has('zpid'))
+                  : item.label === 'Search'
+                    ? location.pathname === '/app/search' || (location.pathname === '/app' && (!AGENT_HOME_ENABLED || new URLSearchParams(location.search).has('mode') || new URLSearchParams(location.search).has('zpid')))
+                    : location.pathname === item.href;
                 const Icon = item.icon;
                 return (
                   <Link
@@ -234,7 +240,11 @@ export function DashboardNav() {
                   </div>
                 )}
                 {navItems.map((item) => {
-                  const isActive = location.pathname === item.href;
+                  const isActive = item.label === 'Agents'
+                  ? location.pathname === '/app/agents' || (AGENT_HOME_ENABLED && location.pathname === '/app' && !new URLSearchParams(location.search).has('mode') && !new URLSearchParams(location.search).has('zpid'))
+                  : item.label === 'Search'
+                    ? location.pathname === '/app/search' || (location.pathname === '/app' && (!AGENT_HOME_ENABLED || new URLSearchParams(location.search).has('mode') || new URLSearchParams(location.search).has('zpid')))
+                    : location.pathname === item.href;
                   const Icon = item.icon;
                   return (
                     <Link

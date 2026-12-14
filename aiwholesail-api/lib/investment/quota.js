@@ -1,0 +1,36 @@
+'use strict';
+
+const { ResearchError } = require('./research');
+const LIMITS = Object.freeze({ trial: 3, Pro: 10, Elite: 20 });
+const positiveLimit = (value, defaultValue) => {
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n > 0 && n <= 100000 ? n : defaultValue;
+};
+
+// Database-side concurrency control: all workers share the same counter rows.
+// Failed upstream requests still consume an attempt, as they may be billable.
+async function reserveAttempt(getClient, userId, tier, globalLimit = 300) {
+  if (!userId || !Object.hasOwn(LIMITS, tier)) throw new ResearchError(403, 'An active trial or subscription is required for research.');
+  const client = await getClient();
+  try {
+    await client.query('BEGIN');
+    const sub = await client.query('SELECT is_trial FROM subscribers WHERE user_id = $1 AND subscribed = true AND (subscription_end IS NULL OR subscription_end > NOW()) AND (NOT is_trial OR trial_end > NOW()) LIMIT 1', [userId]);
+    if (!sub.rows.length) throw new ResearchError(403, 'An active trial or subscription is required for research.');
+    const dayLimit = sub.rows[0].is_trial ? LIMITS.trial : LIMITS[tier];
+    const increment = async (scope, window, limit) => client.query(`INSERT INTO investment_research_quota (scope, window_start, attempts)
+      VALUES ($1, CASE WHEN $2 = 'month' THEN date_trunc('month', NOW() AT TIME ZONE 'UTC')::date ELSE (NOW() AT TIME ZONE 'UTC')::date END, 1)
+      ON CONFLICT (scope, window_start) DO UPDATE SET attempts = investment_research_quota.attempts + 1
+      WHERE investment_research_quota.attempts < $3 RETURNING attempts`, [scope, window, limit]);
+    // Always lock global before user; a failed user gate rolls back both increments.
+    const global = await increment('global', 'month', globalLimit);
+    if (!global.rowCount) throw new ResearchError(429, 'The platform research allowance is reached for this month.');
+    const user = await increment(`user:${userId}`, 'day', dayLimit);
+    if (!user.rowCount) throw new ResearchError(429, 'Your daily research allowance is reached. It resets at midnight UTC.');
+    await client.query('COMMIT');
+    return { remaining_today: dayLimit - Number(user.rows[0].attempts) };
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw error;
+  } finally { client.release(); }
+}
+module.exports = { reserveAttempt, positiveLimit };

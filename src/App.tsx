@@ -10,6 +10,7 @@ import { SecurityProvider } from "@/components/SecurityProvider";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { OrganicFullPageLoader } from "@/components/OrganicLoader";
 import { useFeatureFlag } from "@/hooks/useFeatureFlag";
+import { AGENT_HOME_ENABLED } from "@/lib/investment-research";
 
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { FacebookPixel } from "@/components/FacebookPixel";
@@ -26,6 +27,7 @@ import Pricing from "./pages/Pricing";
 // Lazy-loaded pages — code-split into separate chunks
 const Index = lazy(() => import("./pages/Index"));
 const RealEstateWholesaler = lazy(() => import("./pages/RealEstateWholesaler"));
+const InvestmentWorkspace = lazy(() => import("./pages/InvestmentWorkspace"));
 const Landing = lazy(() => import("./pages/Landing"));
 const LpFindDeals = lazy(() => import("./pages/LpFindDeals"));
 const Success = lazy(() => import("./pages/Success"));
@@ -134,6 +136,14 @@ function ScrollToTop() {
   return null;
 }
 
+// Preserve bookmarked search/deal URLs while rolling out the new default workspace.
+function InvestmentHome() {
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  const legacyDeepLink = params.has("mode") || params.has("zpid");
+  return AGENT_HOME_ENABLED && !legacyDeepLink ? <InvestmentWorkspace /> : <RealEstateWholesaler />;
+}
+
 const App = () => (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
@@ -157,9 +167,11 @@ const App = () => (
                 <Route path="/pricing" element={<Pricing />} />
                 <Route path="/app" element={
                   <ProtectedRoute>
-                    <RealEstateWholesaler />
+                    <InvestmentHome />
                   </ProtectedRoute>
                 } />
+                <Route path="/app/agents" element={<ProtectedRoute><InvestmentWorkspace /></ProtectedRoute>} />
+                <Route path="/app/search" element={<ProtectedRoute><RealEstateWholesaler /></ProtectedRoute>} />
                 {/* /app/off-market is the legacy route. Now redirects into
                     the unified search on /app with mode=off-market preset. */}
                 <Route path="/app/off-market" element={<Navigate to="/app?mode=off-market" replace />} />
