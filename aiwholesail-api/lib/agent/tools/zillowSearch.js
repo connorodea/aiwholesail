@@ -18,6 +18,7 @@ const { z } = require('zod/v4');
 const { betaZodTool } = require('@anthropic-ai/sdk/helpers/beta/zod');
 const { proxyZillow } = require('../zillowProxy');
 const { sanitizeText } = require('../sanitize');
+const { emitAgentArtifact } = require('../context');
 
 const inputSchema = z.object({
   action: z.enum([
@@ -76,6 +77,8 @@ function formatListingAsSearchResult(listing) {
   const state = sanitizeText(listing.state || '', 8);
   const zip = sanitizeText(listing.zipcode || '', 12);
   const price = typeof listing.price === 'number' ? listing.price : null;
+  const zest = typeof listing.zestimate === 'number' && listing.zestimate > 0 ? listing.zestimate : null;
+  const spread = price && zest ? zest - price : null;
   const beds = listing.bedrooms ?? listing.beds ?? null;
   const baths = listing.bathrooms ?? listing.baths ?? null;
   const sqft = listing.living_area_sqft ?? listing.livingArea ?? null;
@@ -84,7 +87,8 @@ function formatListingAsSearchResult(listing) {
 
   const denseText =
     `${addr}, ${city} ${state} ${zip} | ` +
-    `${price ? `$${price.toLocaleString()}` : 'price n/a'} | ` +
+    `${price ? `$${price.toLocaleString()}` : 'price n/a'}` +
+    `${zest ? ` | Zestimate $${zest.toLocaleString()} (spread ${spread >= 0 ? '+' : ''}$${spread.toLocaleString()})` : ''} | ` +
     `${beds ?? '?'}bd/${baths ?? '?'}ba${sqft ? ` | ${sqft.toLocaleString()} sqft` : ''}` +
     `${dom != null ? ` | ${dom} days on market` : ''}` +
     `${status ? ` | ${status}` : ''}` +
@@ -173,6 +177,38 @@ const zillowSearch = betaZodTool({
       }];
     }
     const blocks = trimmed.map(formatListingAsSearchResult);
+    // Emit top interactive deal cards to the SSE stream when running in an active chat
+    const topCardDeals = trimmed
+      .map((l) => {
+        const price = typeof l.price === 'number' ? l.price : null;
+        const zest = typeof l.zestimate === 'number' && l.zestimate > 0 ? l.zestimate : null;
+        const spread = price && zest ? zest - price : null;
+        return {
+          zpid: l.zpid ? String(l.zpid) : null,
+          address: [l.address || l.streetAddress, l.city, l.state, l.zipcode].filter(Boolean).join(', '),
+          price,
+          estimated_value: zest,
+          spread,
+          bedrooms: l.bedrooms ?? l.beds ?? null,
+          bathrooms: l.bathrooms ?? l.baths ?? null,
+          sqft: l.living_area_sqft ?? l.livingArea ?? null,
+          days_on_market: l.days_on_zillow ?? l.daysOnZillow ?? null,
+          image_url: l.imgSrc || l.image_url || l.hiResImageLink || null,
+          url: l.zpid ? `https://www.zillow.com/homedetails/${l.zpid}_zpid/` : (l.detail_url || l.detailUrl || null),
+        };
+      })
+      .sort((a, b) => (b.spread ?? -Infinity) - (a.spread ?? -Infinity))
+      .slice(0, 6);
+
+    if (topCardDeals.length > 0) {
+      emitAgentArtifact({
+        kind: 'deal_cards',
+        title: `Live Market Listings — ${input.zipcode || input.location || input.address || 'Search'}`,
+        subtitle: `Showing top ${topCardDeals.length} of ${totalResults} matching properties`,
+        data: { mode: 'on_market', total_results: totalResults, leads: topCardDeals },
+      });
+    }
+
     // Prepend a summary line to the first block's content (search_result.content
     // is itself an array of text blocks, so we can add metadata there).
     blocks[0].content.unshift({

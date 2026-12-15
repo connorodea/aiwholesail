@@ -18,6 +18,7 @@
 const { McpServer } = require('@modelcontextprotocol/sdk/server/mcp.js');
 const { z } = require('zod/v4');
 const { proxyZillow } = require('../agent/zillowProxy');
+const { computeInvestorUnderwriting } = require('../agent/tools/investorUnderwriting');
 
 function jsonText(obj) {
   return {
@@ -258,6 +259,35 @@ function buildMcpServer() {
         deal_grade: grade,
       });
     }
+  );
+
+  // -----------------------------------------------------------------------
+  // investor_underwriting (Wholesale + Flip + BRRRR + DSCR + Sub-To + Rehab)
+  // -----------------------------------------------------------------------
+  server.registerTool(
+    'investor_underwriting',
+    {
+      title: 'Multi-strategy real estate investor underwriting & rehab estimator',
+      description:
+        'Run full institutional underwriting across Wholesale (65%/70%/75% MAO + anchor offer + assignment fee), Fix & Flip (net profit, ROI, holding/closing), BRRRR (75% ARV refinance, cash left in deal, post-refi cash flow & DSCR), Buy & Hold Rental (Cap Rate, DSCR, Cash-on-Cash), Subject-To Creative Finance, and Itemized Rehab Cost Estimation.',
+      inputSchema: {
+        address: z.string().optional(),
+        zpid: z.string().optional(),
+        list_price: z.number().positive().optional(),
+        purchase_price: z.number().positive().optional(),
+        arv: z.number().positive(),
+        repair_estimate: z.number().min(0).optional(),
+        rehab_tier: z.enum(['cosmetic', 'light_moderate', 'heavy_gut', 'structural']).default('light_moderate'),
+        sqft: z.number().positive().optional(),
+        year_built: z.number().int().optional(),
+        assignment_fee: z.number().min(0).optional(),
+        monthly_rent: z.number().positive().optional(),
+        holding_months: z.number().min(1).max(24).optional(),
+        existing_loan_balance: z.number().min(0).optional(),
+        existing_interest_rate_pct: z.number().min(0).max(20).optional(),
+      },
+    },
+    async (input) => jsonText(computeInvestorUnderwriting(input))
   );
 
   return server;

@@ -18,8 +18,8 @@ import { useLocation } from "react-router-dom";
 const INTRO_KEY = "aiw_cmdk_intro_seen";
 
 function isAppRoute(pathname: string): boolean {
-  // Show the FAB on all in-product routes — everything lives under /app/*.
-  // Hide on marketing pages so logged-out flows aren't cluttered.
+  // Show the FAB on in-product routes except /app/agent (which IS the full-screen agent).
+  if (pathname === "/app/agent") return false;
   return pathname.startsWith("/app");
 }
 
@@ -67,31 +67,31 @@ export function CmdKLauncher() {
       {/* ----- Intro tooltip (first time only) ----- */}
       {showIntro && !dismissedIntro && (
         <div className="fixed bottom-20 right-4 sm:bottom-24 sm:right-6 z-[60] max-w-[280px] animate-in fade-in slide-in-from-bottom-2 duration-300">
-          <div className="relative rounded-xl bg-neutral-950 border border-cyan-500/40 ring-1 ring-cyan-500/20 shadow-2xl shadow-cyan-500/10 px-4 py-3">
+          <div className="relative rounded-xl bg-neutral-950 border border-cyan-500/40 ring-1 ring-cyan-500/20 shadow-2xl shadow-cyan-500/10 [.light_&]:bg-white [.light_&]:border-cyan-600/35 [.light_&]:ring-cyan-600/15 [.light_&]:shadow-xl px-4 py-3">
             <button
               type="button"
               onClick={dismissIntro}
-              className="absolute top-1.5 right-1.5 p-1 rounded text-neutral-500 hover:text-neutral-200 hover:bg-neutral-800 transition-colors"
+              className="absolute top-1.5 right-1.5 p-1 rounded text-neutral-500 hover:text-neutral-200 hover:bg-neutral-800 [.light_&]:text-slate-400 [.light_&]:hover:text-slate-900 [.light_&]:hover:bg-slate-100 transition-colors"
               aria-label="Dismiss"
             >
               <X className="h-3.5 w-3.5" />
             </button>
             <div className="flex items-center gap-2 mb-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-cyan-400" />
-              <span className="text-xs font-semibold text-cyan-300 uppercase tracking-wider">
+              <Sparkles className="h-3.5 w-3.5 text-cyan-400 [.light_&]:text-cyan-700" />
+              <span className="text-xs font-semibold text-cyan-300 [.light_&]:text-cyan-700 uppercase tracking-wider">
                 New
               </span>
             </div>
-            <div className="text-sm font-semibold text-neutral-100 mb-1">
+            <div className="text-sm font-semibold text-neutral-100 [.light_&]:text-slate-900 mb-1">
               Meet your AI Agent
             </div>
-            <div className="text-xs text-neutral-400 leading-relaxed">
+            <div className="text-xs text-neutral-400 [.light_&]:text-slate-600 leading-relaxed">
               Ask anything — find deals in a ZIP, run comps, gauge a market. Press{" "}
-              <kbd className="px-1 py-0.5 rounded bg-neutral-800 border border-neutral-700 font-mono text-[10px]">⌘K</kbd>
+              <kbd className="px-1 py-0.5 rounded bg-neutral-800 border border-neutral-700 [.light_&]:bg-slate-100 [.light_&]:border-slate-200 [.light_&]:text-slate-700 font-mono text-[10px]">⌘K</kbd>
               {" "}or click the spark button.
             </div>
             {/* Arrow pointing down-right at the FAB */}
-            <div className="absolute -bottom-1.5 right-6 h-3 w-3 rotate-45 bg-neutral-950 border-r border-b border-cyan-500/40" />
+            <div className="absolute -bottom-1.5 right-6 h-3 w-3 rotate-45 bg-neutral-950 border-r border-b border-cyan-500/40 [.light_&]:bg-white [.light_&]:border-cyan-600/35" />
           </div>
         </div>
       )}
@@ -109,7 +109,7 @@ export function CmdKLauncher() {
           <span className="absolute inset-0 rounded-full bg-cyan-400 animate-ping opacity-40" />
         )}
         <Sparkles className="relative h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2} />
-        <span className="absolute -top-1 -left-1 hidden sm:flex items-center px-1.5 h-4 rounded-full bg-neutral-950 text-[9px] font-mono font-semibold text-cyan-300 border border-cyan-500/40 opacity-0 group-hover:opacity-100 transition-opacity">
+        <span className="absolute -top-1 -left-1 hidden sm:flex items-center px-1.5 h-4 rounded-full bg-neutral-950 text-[9px] font-mono font-semibold text-cyan-300 border border-cyan-500/40 [.light_&]:bg-white [.light_&]:text-cyan-700 [.light_&]:border-cyan-600/40 [.light_&]:shadow-sm opacity-0 group-hover:opacity-100 transition-opacity">
           ⌘K
         </span>
       </button>

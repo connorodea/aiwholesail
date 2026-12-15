@@ -270,18 +270,134 @@ export async function apiFetch<T>(
 // client — the client must serialize its own refresh attempts.
 let refreshPromise: Promise<boolean> | null = null;
 
+/**
+ * Safely base64url-decodes a JWT's middle payload segment (`payload.exp`) without
+ * throwing. Returns `true` if `!token` or `exp * 1000 <= Date.now() + skewSeconds * 1000`.
+ * Non-JWT opaque tokens (without 3 dot-separated parts, e.g. `'test-token'` in unit tests)
+ * return `false` so opaque test tokens do not falsely look expired.
+ */
+export function isJwtExpiredOrExpiring(
+  token: string | null | undefined,
+  skewSeconds = 60,
+): boolean {
+  if (!token || typeof token !== 'string') return true;
+  const parts = token.split('.');
+  if (parts.length !== 3 || !parts[1]) {
+    return false;
+  }
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const decoded =
+      typeof atob === 'function'
+        ? atob(padded)
+        : Buffer.from(padded, 'base64').toString('utf8');
+    const payload = JSON.parse(decoded) as { exp?: unknown };
+    if (typeof payload?.exp !== 'number' || !Number.isFinite(payload.exp)) {
+      return false;
+    }
+    return payload.exp * 1000 <= Date.now() + skewSeconds * 1000;
+  } catch {
+    return false;
+  }
+}
+
 async function refreshAccessToken(): Promise<boolean> {
   // Coalesce concurrent calls onto the same in-flight promise.
   if (refreshPromise) return refreshPromise;
 
-  refreshPromise = doRefresh().finally(() => {
-    // Clear the gate AFTER the promise settles so a fresh 401 minutes later
-    // can start a new refresh. If we cleared synchronously the second caller
-    // would re-enter doRefresh() with the just-revoked refresh token.
-    refreshPromise = null;
-  });
+  refreshPromise = doRefresh()
+    .then((ok) => {
+      if (ok) {
+        getStormDetector().recordSuccess();
+        const u = tokenStorage.getUser();
+        if (u) notifyAuthChange(u);
+      }
+      return ok;
+    })
+    .finally(() => {
+      // Clear the gate AFTER the promise settles so a fresh 401 minutes later
+      // can start a new refresh. If we cleared synchronously the second caller
+      // would re-enter doRefresh() with the just-revoked refresh token.
+      refreshPromise = null;
+    });
 
   return refreshPromise;
+}
+
+/**
+ * Ensures the stored access token is fresh (proactively refreshing via single-flight
+ * `refreshAccessToken()` if missing or expiring within 60s and a `refreshToken` is present).
+ */
+export async function ensureFreshAccessToken(
+  fallbackToken?: string,
+  skewSeconds = 60,
+): Promise<string | null> {
+  const current = tokenStorage.getAccessToken() || fallbackToken || null;
+  if ((!current || isJwtExpiredOrExpiring(current, skewSeconds)) && tokenStorage.getRefreshToken()) {
+    await refreshAccessToken();
+  }
+  return tokenStorage.getAccessToken() || fallbackToken || null;
+}
+
+/**
+ * Raw `Response`-returning fetch wrapper with proactive JWT expiry check and
+ * single-flight 401 refresh + retry (for SSE streams and custom endpoints such as
+ * `agent-stream.ts`).
+ */
+export async function fetchWithAuth(
+  url: string,
+  init: RequestInit = {},
+  fallbackToken?: string,
+): Promise<Response> {
+  const token = await ensureFreshAccessToken(fallbackToken);
+  const headers = new Headers(init.headers || {});
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
+  let res = await fetch(url, { ...init, headers });
+
+  if (res.status === 401) {
+    const hasRefreshToken = Boolean(tokenStorage.getRefreshToken());
+    if (hasRefreshToken) {
+      const ok = await refreshAccessToken();
+      const freshToken = tokenStorage.getAccessToken();
+      if (ok && freshToken) {
+        headers.set('Authorization', `Bearer ${freshToken}`);
+        res = await fetch(url, { ...init, headers });
+        if (res.ok) {
+          getStormDetector().recordSuccess();
+        }
+        return res;
+      }
+      tokenStorage.clear();
+      notifyAuthChange(null);
+      return res;
+    }
+
+    try {
+      const body = await res.clone().json();
+      if (
+        body?.code === 'TOKEN_EXPIRED' ||
+        body?.code === 'INVALID_TOKEN' ||
+        body?.error === 'Invalid token' ||
+        body?.error === 'Token expired'
+      ) {
+        tokenStorage.clear();
+        notifyAuthChange(null);
+      }
+    } catch {
+      // Non-JSON 401 without a refresh token — leave response intact for caller
+    }
+    return res;
+  }
+
+  if (res.ok) {
+    getStormDetector().recordSuccess();
+  }
+
+  return res;
 }
 
 async function doRefresh(): Promise<boolean> {
@@ -1265,6 +1381,9 @@ const apiClient = {
   propdata,
   usHousing,
   onAuthStateChange,
+  fetchWithAuth,
+  ensureFreshAccessToken,
+  isJwtExpiredOrExpiring,
 };
 
 export default apiClient;

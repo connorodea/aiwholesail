@@ -110,6 +110,16 @@ test('CORS origin allowlist — regression guard', async (t) => {
     assert.equal(result, true);
   });
 
+  await t.test('http://localhost:8080 is allowed (Vite dev port 8080)', async () => {
+    const result = await check('http://localhost:8080');
+    assert.equal(result, true);
+  });
+
+  await t.test('http://127.0.0.1:5173 and http://127.0.0.1:8080 are allowed (IPv4 loopback)', async () => {
+    assert.equal(await check('http://127.0.0.1:5173'), true);
+    assert.equal(await check('http://127.0.0.1:8080'), true);
+  });
+
   await t.test('no origin (curl / server-to-server) is allowed', async () => {
     // Passing undefined simulates a request with no Origin header
     const result = await check(undefined);
@@ -220,6 +230,9 @@ test('CORS origin allowlist — regression guard', async (t) => {
       'https://www.aiwholesail.com', // added by PR #338 (2026-05-13 CORS hotfix — www login was 403'd)
       'https://staging.aiwholesail.com',
       'http://localhost:5173',
+      'http://localhost:8080',
+      'http://127.0.0.1:5173',
+      'http://127.0.0.1:8080',
     ];
     assert.deepEqual(
       [...allowedSet].sort(),

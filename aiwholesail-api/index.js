@@ -1,4 +1,6 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env.local'), override: true });
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const express = require('express');
 const cors = require('cors');
@@ -76,6 +78,9 @@ const ALLOWED_CORS_ORIGINS = new Set([
   'https://www.aiwholesail.com', // user reached login here on 2026-05-13 → CORS preflight 403
   'https://staging.aiwholesail.com',
   'http://localhost:5173', // Vite dev server
+  'http://localhost:8080', // Vite config server.port=8080 local dev login
+  'http://127.0.0.1:5173', // Vite dev server (IPv4 loopback)
+  'http://127.0.0.1:8080', // Vite config server.port=8080 (IPv4 loopback)
 ]);
 
 function buildCorsOptions() {

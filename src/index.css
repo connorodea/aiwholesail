@@ -81,23 +81,23 @@ All colors MUST be HSL.
 
   /* Light mode — toggle with class="light" on html or body */
   .light {
-    --background: 0 0% 98%; /* #fafafa */
-    --foreground: 0 0% 9%; /* near-black */
+    --background: 210 40% 98%; /* #f8fafc institutional light canvas */
+    --foreground: 222 47% 11%; /* #0f172a slate-900 primary ink */
 
-    --card: 0 0% 100%; /* white */
-    --card-foreground: 0 0% 9%;
+    --card: 0 0% 100%; /* #ffffff */
+    --card-foreground: 222 47% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 9%;
+    --popover-foreground: 222 47% 11%;
 
     --primary: 181 100% 39%; /* brand seafoam #00c4c8 — same in light + dark for brand consistency */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 94%;
-    --secondary-foreground: 0 0% 15%;
+    --secondary: 210 40% 96.1%; /* #f1f5f9 */
+    --secondary-foreground: 222 47% 11%;
 
-    --muted: 0 0% 94%;
-    --muted-foreground: 0 0% 40%;
+    --muted: 210 40% 96.1%; /* #f1f5f9 */
+    --muted-foreground: 215 16% 47%; /* #64748b */
 
     --accent: 181 100% 39%;
     --accent-foreground: 0 0% 100%;
@@ -105,11 +105,19 @@ All colors MUST be HSL.
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 88%;
-    --input: 0 0% 94%;
+    --border: 214 32% 91%; /* #e2e8f0 */
+    --input: 214 32% 91%;
     --ring: 181 100% 39%;
     --info: 181 100% 39%;
     --info-foreground: 0 0% 100%;
+
+    --gradient-hero: linear-gradient(135deg, #f8fafc, #ffffff);
+    --gradient-card: linear-gradient(145deg, #ffffff, #f8fafc);
+
+    --shadow-glow: 0 0 20px hsl(var(--primary) / 0.14);
+    --shadow-elegant: 0 4px 16px -2px rgba(15, 23, 42, 0.06);
+    --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-intense: 0 12px 32px -6px rgba(15, 23, 42, 0.10);
   }
 
   /* Brand tokens — source of truth: marketing/creatives/branding/aiwholesail-logo-main.html.
@@ -248,47 +256,77 @@ All colors MUST be HSL.
 
   /* Light mode overrides — undo all the !important when .light is active */
   .light input, .light textarea, .light select {
-    background-color: white !important;
-    color: hsl(0 0% 9%) !important;
-    border-color: hsl(0 0% 85%) !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
     font-weight: 400 !important;
   }
 
+  /* Flush borderless composer inputs/textareas inside styled wrapper pills */
+  .light input.bg-transparent,
+  .light textarea.bg-transparent {
+    background-color: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+
   .light input::placeholder, .light textarea::placeholder {
-    color: hsl(0 0% 55%) !important;
+    color: #64748b !important;
     font-weight: 400 !important;
   }
 
   .light label {
-    color: hsl(0 0% 20%) !important;
+    color: #1e293b !important;
+  }
+
+  .light [role="dialog"],
+  .light [data-radix-popper-content-wrapper] {
+    color: #0f172a;
   }
 
   .light [role="dialog"] > div {
-    background-color: white !important;
-    border-color: hsl(0 0% 90%) !important;
-    color: hsl(0 0% 9%) !important;
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    color: #0f172a !important;
+  }
+
+  .light [class*="CardHeader"],
+  .light [class*="CardTitle"],
+  .light [class*="CardContent"] {
+    color: #0f172a;
   }
 
   .light [role="listbox"], .light [data-radix-select-viewport] {
-    background-color: white !important;
-    border-color: hsl(0 0% 90%) !important;
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
   }
 
   .light [role="option"] {
-    color: hsl(0 0% 9%) !important;
+    color: #0f172a !important;
+  }
+
+  .light [role="option"]:hover,
+  .light [role="option"][data-highlighted] {
+    background-color: #f1f5f9 !important;
+  }
+
+  .light [role="checkbox"],
+  .light [role="switch"] {
+    border-color: #94a3b8 !important;
   }
 
   .light [role="tablist"] {
-    background-color: hsl(0 0% 96%) !important;
+    background-color: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
   }
 
   .light [role="tab"] {
-    color: hsl(0 0% 40%) !important;
+    color: #475569 !important;
   }
 
   .light [role="tab"][data-state="active"] {
-    color: hsl(0 0% 9%) !important;
-    background-color: white !important;
+    color: #0f172a !important;
+    background-color: #ffffff !important;
   }
 }
 
@@ -397,3 +435,416 @@ All colors MUST be HSL.
     font-size: 16px;
   }
 }
+
+/* ==========================================================================
+   INSTITUTIONAL LIGHT THEME HARMONIZATION (`html.light`)
+   ==========================================================================
+   AIWholesail toggles `document.documentElement.classList.toggle('light')`.
+   Placed at top level after `@tailwind utilities;` (never inside `@layer utilities`
+   so Tailwind v3 JIT never purges compound selectors). Uses `html:where(.light)`
+   so every rule cleanly overrides standard dark utilities `(0,1,1) > (0,1,0)`
+   while yielding automatically to explicit `[.light_&]:*` variants `(0,2,0)`.
+   ========================================================================== */
+  /* 1. App & Page Canvases -> Crisp Slate-50 (#f8fafc) */
+  html:where(.light) .bg-\[\#050505\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#060708\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#070809\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#08090a\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#0A0A0A\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#0a0a0a\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#0a0b0c\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#0a1628\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#0b0d10\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#0c0d0f\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#0c0e10\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#0d0e10\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#0d1117\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#0f1115\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-slate-950:where(:not([data-keep-dark])) {
+    background-color: #f8fafc;
+  }
+
+  /* 2. Cards, Sidebars, Headers, Drawers, Modals & Composers -> Crisp White (#ffffff) */
+  html:where(.light) .bg-neutral-950:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-950\/95:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-950\/90:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-950\/85:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-950\/80:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-950\/70:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-950\/60:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-950\/40:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-900:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-900\/90:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-900\/80:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-900\/70:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-900\/60:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-900\/50:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-900\/40:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-900\/30:where(:not([data-keep-dark])),
+  html:where(.light) .bg-zinc-900:where(:not([data-keep-dark])),
+  html:where(.light) .bg-zinc-900\/40:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#1a1a1a\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#1a1b1e\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#1a1d24\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-\[\#222222\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-white\/\[0\.01\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-white\/\[0\.015\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-white\/\[0\.02\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-white\/\[0\.03\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-white\/\[0\.04\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-black\/20:where(:not(.fixed, .absolute, [data-keep-dark])),
+  html:where(.light) .bg-black\/40:where(:not(.fixed, .absolute, [data-keep-dark])) {
+    background-color: #ffffff;
+  }
+
+  /* Nested sub-tiles inside white cards get subtle Slate-50 (#f8fafc) elevation */
+  html:where(.light) :where([class*="bg-neutral-900"]) :is(
+    .bg-neutral-950,
+    .bg-neutral-950\/95,
+    .bg-neutral-950\/90,
+    .bg-neutral-950\/80,
+    .bg-neutral-950\/70,
+    .bg-neutral-950\/60
+  ):where(:not([data-keep-dark])) {
+    background-color: #f8fafc;
+  }
+
+  /* 3. Muted Pills, Code Blocks, Meter Tracks & Secondary Controls -> Slate-100 (#f1f5f9) */
+  html:where(.light) .bg-neutral-800:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-800\/80:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-800\/60:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-800\/50:where(:not([data-keep-dark])),
+  html:where(.light) .bg-zinc-800:where(:not([data-keep-dark])),
+  html:where(.light) .bg-neutral-700:where(:not([data-keep-dark])),
+  html:where(.light) .bg-white\/\[0\.05\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-white\/\[0\.06\]:where(:not(.h-px, [data-keep-dark])),
+  html:where(.light) .bg-white\/\[0\.08\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-white\/\[0\.12\]:where(:not([data-keep-dark])),
+  html:where(.light) .bg-white\/5:where(:not([data-keep-dark])),
+  html:where(.light) .bg-white\/10:where(:not([data-keep-dark])) {
+    background-color: #f1f5f9;
+  }
+
+  html:where(.light) .bg-cyan-950\/40 {
+    background-color: rgba(0, 196, 200, 0.09);
+  }
+  html:where(.light) .bg-emerald-950\/20 {
+    background-color: #ecfdf5;
+  }
+  html:where(.light) .bg-amber-950\/20,
+  html:where(.light) .bg-amber-950\/30 {
+    background-color: #fffbeb;
+  }
+  html:where(.light) .bg-red-950\/20 {
+    background-color: #fef2f2;
+  }
+
+  html:where(.light) .disabled\:bg-neutral-800:disabled {
+    background-color: #e2e8f0;
+  }
+
+  /* Surface Hover & Focus-Within States */
+  html:where(.light) .hover\:bg-neutral-950\/60:hover,
+  html:where(.light) .hover\:bg-neutral-900:hover,
+  html:where(.light) .hover\:bg-neutral-800:hover,
+  html:where(.light) .hover\:bg-neutral-800\/60:hover,
+  html:where(.light) .hover\:bg-neutral-800\/50:hover,
+  html:where(.light) .hover\:bg-white\/\[0\.02\]:hover,
+  html:where(.light) .hover\:bg-white\/\[0\.03\]:hover,
+  html:where(.light) .hover\:bg-white\/\[0\.04\]:hover,
+  html:where(.light) .hover\:bg-white\/\[0\.05\]:hover,
+  html:where(.light) .hover\:bg-white\/\[0\.06\]:hover,
+  html:where(.light) .hover\:bg-white\/\[0\.08\]:hover,
+  html:where(.light) .hover\:bg-white\/10:hover,
+  html:where(.light) .hover\:bg-white\/20:hover,
+  html:where(.light) .focus\:bg-white\/\[0\.06\]:focus,
+  html:where(.light) .focus-within\:bg-neutral-900\/70:focus-within,
+  html:where(.light) .group:hover .group-hover\:bg-neutral-800 {
+    background-color: #f1f5f9;
+  }
+
+  html:where(.light) .hover\:bg-neutral-700:hover {
+    background-color: #e2e8f0;
+  }
+
+  /* 4. Dark Gradients -> Clean Institutional Light Gradients */
+  html:where(.light) .from-neutral-950:where(:not([data-keep-dark])),
+  html:where(.light) .from-neutral-900:where(:not([data-keep-dark])),
+  html:where(.light) .from-neutral-900\/50:where(:not([data-keep-dark])),
+  html:where(.light) .from-neutral-900\/40:where(:not([data-keep-dark])),
+  html:where(.light) .from-white\/\[0\.03\]:where(:not([data-keep-dark])),
+  html:where(.light) .from-\[\#030405\]:where(:not([data-keep-dark])),
+  html:where(.light) .from-\[\#060708\]:where(:not([data-keep-dark])),
+  html:where(.light) .from-\[\#08090a\]:where(:not([data-keep-dark])),
+  html:where(.light) .from-\[\#0a0a0a\]:where(:not([data-keep-dark])),
+  html:where(.light) .from-\[\#0a0b0d\]:where(:not([data-keep-dark])),
+  html:where(.light) .from-\[\#0a0e14\]:where(:not([data-keep-dark])),
+  html:where(.light) .from-\[\#0d1117\]:where(:not([data-keep-dark])),
+  html:where(.light) .from-\[\#0f172a\]:where(:not([data-keep-dark])) {
+    --tw-gradient-from: #f8fafc var(--tw-gradient-from-position);
+    --tw-gradient-to: rgb(248 250 252 / 0) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+  }
+
+  html:where(.light) .via-\[\#030405\]:where(:not([data-keep-dark])),
+  html:where(.light) .via-\[\#050607\]:where(:not([data-keep-dark])),
+  html:where(.light) .via-\[\#08090a\]:where(:not([data-keep-dark])),
+  html:where(.light) .via-\[\#0a0b0d\]:where(:not([data-keep-dark])),
+  html:where(.light) .via-\[\#0c1220\]:where(:not([data-keep-dark])),
+  html:where(.light) .via-\[\#0d1117\]:where(:not([data-keep-dark])),
+  html:where(.light) .via-\[\#0f0f0f\]:where(:not([data-keep-dark])) {
+    --tw-gradient-to: rgb(248 250 252 / 0) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-from), #f8fafc var(--tw-gradient-via-position), var(--tw-gradient-to);
+  }
+
+  html:where(.light) .via-neutral-900:where(:not([data-keep-dark])) {
+    --tw-gradient-to: rgb(255 255 255 / 0) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-from), #ffffff var(--tw-gradient-via-position), var(--tw-gradient-to);
+  }
+
+  html:where(.light) .to-\[\#030405\]:where(:not([data-keep-dark])),
+  html:where(.light) .to-\[\#060708\]:where(:not([data-keep-dark])),
+  html:where(.light) .to-\[\#08090a\]:where(:not([data-keep-dark])),
+  html:where(.light) .to-\[\#0a0a0a\]:where(:not([data-keep-dark])),
+  html:where(.light) .to-\[\#0a0b0d\]:where(:not([data-keep-dark])),
+  html:where(.light) .to-\[\#0a0d12\]:where(:not([data-keep-dark])),
+  html:where(.light) .to-\[\#0a0e14\]:where(:not([data-keep-dark])),
+  html:where(.light) .to-\[\#0d0e10\]:where(:not([data-keep-dark])),
+  html:where(.light) .to-\[\#0d1117\]:where(:not([data-keep-dark])) {
+    --tw-gradient-to: #f8fafc var(--tw-gradient-to-position);
+  }
+
+  html:where(.light) .to-neutral-900:where(:not([data-keep-dark])),
+  html:where(.light) .to-neutral-800:where(:not([data-keep-dark])),
+  html:where(.light) .to-cyan-950\/20:where(:not([data-keep-dark])),
+  html:where(.light) .to-white\/\[0\.01\]:where(:not([data-keep-dark])) {
+    --tw-gradient-to: #ffffff var(--tw-gradient-to-position);
+  }
+
+  /* 5. Crisp Borders, Dividers & Hairline Rings (#e2e8f0 / #cbd5e1) */
+  html:where(.light) .border-neutral-900,
+  html:where(.light) .border-neutral-800,
+  html:where(.light) .border-neutral-800\/80,
+  html:where(.light) .border-neutral-800\/70,
+  html:where(.light) .border-neutral-800\/60,
+  html:where(.light) .border-neutral-800\/50,
+  html:where(.light) .border-zinc-800,
+  html:where(.light) .border-white\/\[0\.04\],
+  html:where(.light) .border-white\/\[0\.05\],
+  html:where(.light) .border-white\/\[0\.06\],
+  html:where(.light) .border-white\/\[0\.08\],
+  html:where(.light) .border-white\/\[0\.1\],
+  html:where(.light) .border-white\/\[0\.12\],
+  html:where(.light) .border-white\/10,
+  html:where(.light) .border-white\/20,
+  html:where(.light) .border-\[\#08090a\] {
+    border-color: #e2e8f0;
+  }
+
+  html:where(.light) .border-neutral-700,
+  html:where(.light) .border-neutral-700\/60,
+  html:where(.light) .border-neutral-700\/50,
+  html:where(.light) .border-zinc-700,
+  html:where(.light) .hover\:border-white\/10:hover,
+  html:where(.light) .hover\:border-white\/\[0\.1\]:hover,
+  html:where(.light) .hover\:border-white\/\[0\.12\]:hover,
+  html:where(.light) .hover\:border-white\/\[0\.14\]:hover,
+  html:where(.light) .hover\:border-white\/\[0\.15\]:hover,
+  html:where(.light) .hover\:border-white\/\[0\.2\]:hover {
+    border-color: #cbd5e1;
+  }
+
+  html:where(.light) .divide-neutral-800 > :not([hidden]) ~ :not([hidden]),
+  html:where(.light) .divide-neutral-800\/80 > :not([hidden]) ~ :not([hidden]),
+  html:where(.light) .divide-neutral-800\/70 > :not([hidden]) ~ :not([hidden]),
+  html:where(.light) .divide-white\/\[0\.05\] > :not([hidden]) ~ :not([hidden]),
+  html:where(.light) .divide-white\/\[0\.06\] > :not([hidden]) ~ :not([hidden]) {
+    border-color: #e2e8f0;
+  }
+
+  html:where(.light) .h-px.bg-white\/\[0\.06\],
+  html:where(.light) .h-px.bg-neutral-800 {
+    background-color: #e2e8f0;
+  }
+
+  html:where(.light) .ring-white\/10:where(:not([data-keep-dark])),
+  html:where(.light) .ring-white\/20:where(:not([data-keep-dark])),
+  html:where(.light) .ring-white\/\[0\.08\]:where(:not([data-keep-dark])) {
+    --tw-ring-color: rgba(15, 23, 42, 0.08);
+  }
+
+  /* 6. Primary, Secondary & Muted Typography (with Solid Button Contrast Guard) */
+  html:where(.light) .text-white:where(
+    :not(.bg-cyan-500):not(.bg-cyan-600):not(.bg-cyan-700):not(.bg-emerald-500):not(.bg-emerald-500\/90):not(.bg-emerald-600):not(.bg-emerald-700):not(.bg-green-500):not(.bg-green-600):not(.bg-red-500):not(.bg-red-600):not(.bg-red-700):not(.bg-rose-500):not(.bg-rose-600):not(.bg-amber-500):not(.bg-amber-600):not(.bg-orange-500):not(.bg-orange-600):not(.bg-blue-500):not(.bg-blue-600):not(.bg-sky-500):not(.bg-sky-600):not(.bg-purple-500):not(.bg-purple-600):not(.bg-violet-500):not(.bg-violet-600):not(.bg-slate-900):not(.bg-primary):not(.bg-destructive):not(.bg-success):not(.bg-warning):not(.from-cyan-400):not(.from-cyan-500):not(.from-emerald-500):not(.from-orange-500):not(.from-red-500):not(.bg-black):not(.bg-black\/50):not(.bg-black\/60):not(.bg-black\/70):not(.bg-black\/80):not(.bg-black\/90):not([data-keep-dark]):not([data-keep-dark] *)
+  ) {
+    color: #0f172a;
+  }
+
+  /* Preserve white foreground on children inside solid action buttons / dark badges */
+  html:where(.light) :where(
+    .bg-cyan-500,
+    .bg-cyan-600,
+    .bg-cyan-700,
+    .bg-emerald-500,
+    .bg-emerald-500\/90,
+    .bg-emerald-600,
+    .bg-emerald-700,
+    .bg-green-500,
+    .bg-red-500,
+    .bg-red-600,
+    .bg-rose-500,
+    .bg-rose-600,
+    .bg-amber-500,
+    .bg-orange-500,
+    .bg-blue-500,
+    .bg-blue-600,
+    .bg-purple-500,
+    .bg-slate-900,
+    .bg-primary,
+    .bg-destructive,
+    .from-cyan-500,
+    .from-orange-500,
+    .from-red-500,
+    [data-keep-dark]
+  ) .text-white {
+    color: #ffffff;
+  }
+
+  html:where(.light) .text-white\/90:where(:not([data-keep-dark], [data-keep-dark] *)),
+  html:where(.light) .text-white\/80:where(:not([data-keep-dark], [data-keep-dark] *)),
+  html:where(.light) .text-neutral-100:where(:not([data-keep-dark], [data-keep-dark] *)),
+  html:where(.light) .text-zinc-100:where(:not([data-keep-dark], [data-keep-dark] *)) {
+    color: #0f172a;
+  }
+
+  html:where(.light) .text-neutral-200:where(:not([data-keep-dark], [data-keep-dark] *)),
+  html:where(.light) .text-white\/70:where(:not([data-keep-dark], [data-keep-dark] *)) {
+    color: #1e293b;
+  }
+
+  html:where(.light) .text-neutral-300:where(:not([data-keep-dark], [data-keep-dark] *)),
+  html:where(.light) .text-zinc-300:where(:not([data-keep-dark], [data-keep-dark] *)),
+  html:where(.light) .text-white\/60:where(:not([data-keep-dark], [data-keep-dark] *)) {
+    color: #334155;
+  }
+
+  html:where(.light) .text-neutral-400:where(:not([data-keep-dark], [data-keep-dark] *)),
+  html:where(.light) .text-neutral-400\/80:where(:not([data-keep-dark], [data-keep-dark] *)),
+  html:where(.light) .text-neutral-400\/60:where(:not([data-keep-dark], [data-keep-dark] *)),
+  html:where(.light) .text-zinc-400:where(:not([data-keep-dark], [data-keep-dark] *)),
+  html:where(.light) .text-white\/50:where(:not([data-keep-dark], [data-keep-dark] *)),
+  html:where(.light) .text-white\/40:where(:not([data-keep-dark], [data-keep-dark] *)) {
+    color: #475569;
+  }
+
+  html:where(.light) .text-neutral-500:where(:not([data-keep-dark], [data-keep-dark] *)),
+  html:where(.light) .text-neutral-600:where(:not([data-keep-dark], [data-keep-dark] *)),
+  html:where(.light) .text-zinc-500:where(:not([data-keep-dark], [data-keep-dark] *)),
+  html:where(.light) .text-white\/30:where(:not([data-keep-dark], [data-keep-dark] *)) {
+    color: #64748b;
+  }
+
+  html:where(.light) .disabled\:text-neutral-500:disabled,
+  html:where(.light) .disabled\:text-neutral-600:disabled {
+    color: #94a3b8;
+  }
+
+  html:where(.light) .hover\:text-white:hover:where(
+    :not(.bg-cyan-500):not(.bg-cyan-600):not(.bg-emerald-500):not(.bg-emerald-600):not(.bg-red-500):not(.bg-red-600):not(.bg-amber-500):not(.bg-blue-600):not(.bg-primary):not(.bg-destructive):not([data-keep-dark])
+  ),
+  html:where(.light) .hover\:text-neutral-100:hover,
+  html:where(.light) .hover\:text-neutral-200:hover,
+  html:where(.light) .hover\:text-zinc-200:hover,
+  html:where(.light) .group:hover .group-hover\:text-white,
+  html:where(.light) .group:hover .group-hover\:text-white\/90 {
+    color: #0f172a;
+  }
+
+  html:where(.light) .hover\:text-neutral-300:hover,
+  html:where(.light) .hover\:text-zinc-300:hover,
+  html:where(.light) .group:hover .group-hover\:text-neutral-300,
+  html:where(.light) .group:hover .group-hover\:text-neutral-400 {
+    color: #334155;
+  }
+
+  /* 7. Readable Institutional Accent Text (Brand Seafoam, Emerald, Amber, Red) */
+  html:where(.light) .text-cyan-100,
+  html:where(.light) .text-cyan-200,
+  html:where(.light) .text-cyan-300,
+  html:where(.light) .text-cyan-300\/80,
+  html:where(.light) .text-cyan-300\/70 {
+    color: #0a5d60;
+  }
+
+  html:where(.light) .text-cyan-400,
+  html:where(.light) .text-cyan-400\/80,
+  html:where(.light) .text-cyan-400\/70,
+  html:where(.light) .text-cyan-400\/60 {
+    color: #057a7d;
+  }
+
+  html:where(.light) .hover\:text-cyan-200:hover,
+  html:where(.light) .hover\:text-cyan-300:hover,
+  html:where(.light) .hover\:text-cyan-400:hover,
+  html:where(.light) .group:hover .group-hover\:text-cyan-300,
+  html:where(.light) .group:hover .group-hover\:text-cyan-400 {
+    color: #0d4749;
+  }
+
+  html:where(.light) .text-emerald-200,
+  html:where(.light) .text-emerald-200\/80,
+  html:where(.light) .text-emerald-300,
+  html:where(.light) .text-emerald-300\/90,
+  html:where(.light) .text-emerald-400,
+  html:where(.light) .text-emerald-400\/80,
+  html:where(.light) .text-emerald-400\/70,
+  html:where(.light) .hover\:text-emerald-300:hover {
+    color: #047857;
+  }
+
+  html:where(.light) .text-amber-200,
+  html:where(.light) .text-amber-300,
+  html:where(.light) .text-amber-400,
+  html:where(.light) .text-amber-400\/70 {
+    color: #b45309;
+  }
+
+  html:where(.light) .text-red-200,
+  html:where(.light) .text-red-300,
+  html:where(.light) .text-red-300\/90,
+  html:where(.light) .text-red-400,
+  html:where(.light) .text-red-400\/80,
+  html:where(.light) .text-red-400\/70,
+  html:where(.light) .text-rose-200,
+  html:where(.light) .text-rose-300,
+  html:where(.light) .text-rose-400,
+  html:where(.light) .hover\:text-red-300:hover,
+  html:where(.light) .hover\:text-red-400:hover,
+  html:where(.light) .hover\:text-rose-300:hover,
+  html:where(.light) .hover\:text-rose-400:hover {
+    color: #b91c1c;
+  }
+
+  html:where(.light) .text-sky-300,
+  html:where(.light) .text-sky-400 {
+    color: #0369a1;
+  }
+
+  html:where(.light) .text-purple-300,
+  html:where(.light) .text-purple-400,
+  html:where(.light) .text-violet-400 {
+    color: #6d28d9;
+  }
+
+  /* 8. Replace heavy black drop-shadows with crisp institutional Slate elevation */
+  html:where(.light) .shadow-black\/10,
+  html:where(.light) .shadow-black\/30,
+  html:where(.light) .shadow-black\/40,
+  html:where(.light) .shadow-black\/50,
+  html:where(.light) .shadow-black\/70,
+  html:where(.light) .shadow-cyan-500\/5,
+  html:where(.light) .shadow-cyan-500\/10 {
+    --tw-shadow-color: rgba(15, 23, 42, 0.06);
+    --tw-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  }

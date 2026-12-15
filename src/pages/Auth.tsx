@@ -191,7 +191,7 @@ export default function Auth() {
         handleCheckout(plan);
         return;
       }
-      navigate(redirectTo || '/app');
+      navigate(redirectTo || '/app/agent');
     }
   }, [user, navigate, isVerified, redirectTo]);
 
@@ -241,7 +241,7 @@ export default function Auth() {
           toast.success('Welcome to AIWholesail! Your 7-day free trial has started.');
           analytics.signUp('email'); analytics.beginTrial('Pro');
           localStorage.removeItem('selectedPlan');
-          navigate(redirectTo || '/app');
+          navigate(redirectTo || '/app/agent');
         }
       } else {
         const { error } = await signIn(email, password);
@@ -252,7 +252,7 @@ export default function Auth() {
         } else {
           toast.success('Signed in successfully!');
           analytics.login('email');
-          navigate(redirectTo || '/app');
+          navigate(redirectTo || '/app/agent');
         }
       }
     } catch { toast.error('An unexpected error occurred. Please try again.'); }
@@ -424,6 +424,30 @@ export default function Auth() {
                       </span>
                     )}
                   </GradientButton>
+
+                  {import.meta.env.DEV && !isSignUp && (
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={async () => {
+                        setLoading(true);
+                        try {
+                          const { error } = await signIn('cpodea5@gmail.com', 'Wholesail2026!');
+                          if (error) {
+                            toast.error(error.message);
+                          } else {
+                            toast.success('Signed in as Founder (Elite Tier)!');
+                            navigate(redirectTo || '/app/agent');
+                          }
+                        } finally {
+                          setLoading(false);
+                        }
+                      }}
+                      className="w-full h-10 rounded-xl px-4 text-xs font-semibold border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 transition-colors"
+                    >
+                      1-Click Founder Login (Local Dev · cpodea5@gmail.com)
+                    </button>
+                  )}
                 </form>
               )}
 

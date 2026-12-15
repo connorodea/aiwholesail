@@ -1,19 +1,38 @@
-import { defineConfig } from "vite";
+import { defineConfig, type ProxyOptions } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
+
+const DEV_API_TARGET = "http://127.0.0.1:3203";
+const LOCAL_DEV_ORIGIN_RE =
+  /^http:\/\/(localhost|127\.0\.0\.1|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/;
+
+const devApiProxy: ProxyOptions = {
+  target: DEV_API_TARGET,
+  changeOrigin: true,
+  configure: (proxy) => {
+    proxy.on("proxyReq", (proxyReq, req) => {
+      const origin = req.headers.origin;
+      if (typeof origin === "string" && LOCAL_DEV_ORIGIN_RE.test(origin)) {
+        proxyReq.setHeader("Origin", "http://localhost:8080");
+      }
+    });
+  },
+};
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
+    proxy: {
+      "/api": devApiProxy,
+      "/mcp": devApiProxy,
+      "/health": devApiProxy,
+    },
   },
   plugins: [
     react(),
-    mode === 'development' &&
-    componentTagger(),
-  ].filter(Boolean),
+  ],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

@@ -48,6 +48,7 @@ const GuidePage = lazy(() => import("./pages/GuidePage"));
 // OffMarket page removed in PR #172 — /app/off-market now redirects to
 // /app?mode=off-market where the unified search renders AbsenteeOwnerSearch.
 const Analyzer = lazy(() => import("./pages/Analyzer"));
+const AgentWorkspace = lazy(() => import("./pages/AgentWorkspace"));
 const Favorites = lazy(() => import("./pages/Favorites"));
 const Alerts = lazy(() => import("./pages/Alerts"));
 const AdminFlags = lazy(() => import("./pages/AdminFlags"));
@@ -143,8 +144,8 @@ const App = () => (
             <SEOHead />
             <Toaster />
             <Sonner />
-            <CmdKAgent />
             <BrowserRouter>
+              <CmdKAgent />
               <CmdKLauncher />
               <ScrollToTop />
               <GoogleAnalytics />
@@ -158,6 +159,11 @@ const App = () => (
                 <Route path="/app" element={
                   <ProtectedRoute>
                     <RealEstateWholesaler />
+                  </ProtectedRoute>
+                } />
+                <Route path="/app/agent" element={
+                  <ProtectedRoute>
+                    <AgentWorkspace />
                   </ProtectedRoute>
                 } />
                 {/* /app/off-market is the legacy route. Now redirects into

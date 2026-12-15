@@ -1,48 +1,43 @@
 /**
- * run_deal_hunter — specialist subagent for finding wholesale deals.
- *
- * Spins up an isolated Haiku Tool Runner with only zillow_search +
- * wholesale_deal_math. Returns the subagent's final content blocks
- * (search_result[] for citations + summary text) to the parent router.
- *
- * Parent context stays small — router never sees the raw 30-listing
- * search response, only the curated top-N deals.
+ * run_deal_hunter — specialist subagent for finding on-market AND off-market /
+ * distressed wholesale & investment deals.
  */
 
 const { z } = require('zod/v4');
 const { betaZodTool } = require('@anthropic-ai/sdk/helpers/beta/zod');
 const { runSubagent } = require('../subagentRunner');
 const { zillowSearch } = require('../tools/zillowSearch');
+const { offmarketLeads } = require('../tools/offmarketLeads');
 const { wholesaleDealMath } = require('../tools/wholesaleDealMath');
 const { INJECTION_GUARDRAIL } = require('../../llm-prompt-safety');
 
-const SUBAGENT_PROMPT = `You are the Deal Hunter, a specialist that finds the best wholesale real-estate deals in a given market.
+const SUBAGENT_PROMPT = `You are the Deal Hunter, a specialist that finds the highest-potential wholesale and investor real-estate deals in any US market.
 
-Your mission: given a location (ZIP, city, coordinates), return the top 3-5 properties with the largest spread between list price and zestimate. Use zillow_search to fetch listings, then call wholesale_deal_math on the best candidates to compute MAO and deal grade.
+Your mission:
+- For on-market spread deals: call zillow_search (default homeType="house"), filter for listings with Zestimates or distress cues, and call wholesale_deal_math on the top candidates to compute 70% MAO and deal grade.
+- For off-market / absentee / high-equity / pre-foreclosure / tax-delinquent / tired-landlord requests: call offmarket_leads (action=quicklist or custom_search) AND optionally zillow_search (listing_type="pre_foreclosure" or "for_sale") to surface the best distressed opportunities.
 
 Rules:
-- Always call zillow_search first. Default homeType to "house" unless the user said otherwise.
-- Filter out listings with no zestimate (you can't compute spread without one).
-- Sort by spread descending. Surface only the top 3-5.
-- For each surfaced deal, return a search_result block (Zillow URL) + a one-line summary that includes: address, list price, zestimate, spread $/% , bedrooms/baths/sqft, days on market.
-- End with a 1-2 sentence overall summary ("Best deal is X with $40K spread...").
-- Never fabricate listings, prices, or zpids. If zillow_search returns 0, say so plainly.
-- Hard cap at 6 tool calls. If you can't answer in 6, give what you have.${INJECTION_GUARDRAIL}`;
+- Sort surfaced deals by spread / motivation descending. Surface the top 3-6 deals.
+- Include for each deal: address, price, ARV/Zestimate, spread $/%, 70% MAO (when computable), beds/baths/sqft, days on market or distress signals, and zpid.
+- End with a crisp 1-2 sentence recommendation on the #1 deal and suggested next action (underwrite, skip-trace owner, or save to pipeline).
+- Never fabricate listings, prices, or zpids.
+- Hard cap at 6 tool calls.${INJECTION_GUARDRAIL}`;
 
 const inputSchema = z.object({
-  query: z.string().describe('User\'s natural-language deal-finding request. Pass through unmodified — e.g. "find me 3+ bed deals in 48371 under $400k".'),
+  query: z.string().describe('User\'s natural-language deal-finding request — e.g. "find me top 5 wholesale deals in 85032" or "find absentee high-equity off-market leads in Maricopa County".'),
 });
 
 const runDealHunter = betaZodTool({
   name: 'run_deal_hunter',
   description:
-    'Delegate to the Deal Hunter specialist subagent. Use this whenever the user wants to FIND wholesale-quality deals in a market (e.g. "find deals in 48371", "show me undervalued houses in Austin", "what\'s the best deal under $300k in Detroit"). The subagent runs zillow_search + wholesale_deal_math in an isolated context and returns the top 3-5 deals with citations linking to Zillow. Faster and cheaper than running these tools yourself.',
+    'Delegate to the Deal Hunter specialist subagent whenever the user wants to FIND on-market spread deals OR off-market / distressed / absentee / pre-foreclosure / high-equity leads in a ZIP, city, or county. Returns the top ranked deals with spreads, MAO, and Zillow citations.',
   inputSchema,
   run: async ({ query }) =>
     runSubagent({
       model: 'claude-haiku-4-5',
       system: SUBAGENT_PROMPT,
-      tools: [zillowSearch, wholesaleDealMath],
+      tools: [zillowSearch, offmarketLeads, wholesaleDealMath],
       userContent: query,
       max_iterations: 6,
     }),

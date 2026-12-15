@@ -19,7 +19,7 @@ import {
 } from '@/lib/searchHistoryFlag.js';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { User, Download, Bell, GitCompareArrows, Check, LayoutGrid, Map as MapIcon } from 'lucide-react';
+import { User, Download, Bell, GitCompareArrows, Check, LayoutGrid, Map as MapIcon, Sparkles, ArrowRight } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { property as propertyApi, tokenStorage } from '@/lib/api-client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -133,6 +133,7 @@ export default function RealEstateWholesaler() {
   // Default: show ALL properties so users know the search is working while
   // zestimates are still being calculated. Toggle ON to hide non-deals.
   const [hideNegativeSpreads, setHideNegativeSpreads] = useState(false);
+  const [agentPromptInput, setAgentPromptInput] = useState('');
   const searchIdRef = useRef(0);
   const resultsRef = useRef<HTMLDivElement>(null);
   const propertyCardsRef = useRef<HTMLDivElement>(null);
@@ -561,6 +562,37 @@ export default function RealEstateWholesaler() {
                     : 'Search off-market properties — absentee owners, pre-foreclosure, tax delinquent, high equity, and more'}
                 </p>
               </div>
+
+              {/* Conversational AI Agent OS Launch Bar — lets investors talk directly
+                  to the multi-agent system or open the full-screen /app/agent workspace */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const q = agentPromptInput.trim();
+                  navigate(q ? `/app/agent?q=${encodeURIComponent(q)}` : '/app/agent');
+                }}
+                className="max-w-3xl mx-auto rounded-2xl border border-cyan-500/30 bg-neutral-950/90 p-2 pl-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shadow-lg shadow-black/40"
+              >
+                <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                  <Sparkles className="h-4 w-4 text-cyan-400 shrink-0" />
+                  <input
+                    type="text"
+                    value={agentPromptInput}
+                    onChange={(e) => setAgentPromptInput(e.target.value)}
+                    placeholder="Ask your AI Deal Agent — e.g. 'Find top 5 spreads in 85032 & underwrite the #1 deal'…"
+                    className="w-full bg-transparent border-0 outline-none text-sm text-white placeholder:text-neutral-500 py-1.5"
+                  />
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="submit"
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-neutral-950 transition-colors"
+                  >
+                    <span>{agentPromptInput.trim() ? 'Run Agent' : 'Open AI Agent OS'}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </form>
 
               {/* On-market / Off-market toggle. Persists to ?mode= URL param.
                   Hidden until the `unified-search` flag is enabled for the user. */}

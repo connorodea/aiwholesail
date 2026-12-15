@@ -1,5 +1,13 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import apiClient, { auth, onAuthStateChange, User, stripe } from '@/lib/api-client';
+import apiClient, {
+  auth,
+  ensureFreshAccessToken,
+  isJwtExpiredOrExpiring,
+  onAuthStateChange,
+  stripe,
+  tokenStorage,
+  User,
+} from '@/lib/api-client';
 import { validatePassword, validateEmail, logSecurityEvent } from '@/lib/security';
 import { logSecurityEventEnhanced } from '@/lib/security-enhanced';
 import { getAttribution } from '@/lib/marketing-attribution';
@@ -21,6 +29,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const refreshIfExpiring = () => {
+      if (
+        tokenStorage.getUser() &&
+        isJwtExpiredOrExpiring(tokenStorage.getAccessToken(), 120) &&
+        tokenStorage.getRefreshToken()
+      ) {
+        ensureFreshAccessToken(undefined, 120).catch(console.error);
+      }
+    };
+
     // Set up auth state listener
     const unsubscribe = onAuthStateChange((currentUser) => {
       setUser(currentUser);
@@ -35,7 +53,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     });
 
-    return () => unsubscribe();
+    // Proactively refresh stale/expiring access tokens on mount and when returning to a tab
+    refreshIfExpiring();
+
+    const handleFocus = () => {
+      refreshIfExpiring();
+    };
+    const handleVisibilityChange = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        refreshIfExpiring();
+      }
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', handleFocus);
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+
+    return () => {
+      unsubscribe();
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('focus', handleFocus);
+      }
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+    };
   }, []);
 
   const signUp = async (email: string, password: string, fullName?: string, phoneNumber?: string) => {
