@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { parseRequest, normalizeResponse, research } = require('../../../lib/investment/research');
+const { parseRequest, normalizeResponse, research, createFixtureProvider, providerFromEnv, NO_EVIDENCE_ANSWER } = require('../../../lib/investment/research');
 const { reserveAttempt, positiveLimit } = require('../../../lib/investment/quota');
 const req = {agent:'flip', location:' Detroit, MI ', question:'Find leads', criteria:'Under $120k'};
 const source = 'https://example.com/listing/1';
@@ -13,15 +13,17 @@ test('rejects unsupported agent, invalid request, and long context; trims fields
 test('normalizes evidence and excludes hallucinated URLs and unrecognized agents', () => {
   const r=normalizeResponse(output); assert.equal(r.sources.length,1);assert.equal(r.opportunities.length,1);assert.equal(r.recommendations.length,1);assert.equal(r.usage.cost_usd,0.003);
 });
-test('rejects absent evidence, failed responses, and malformed structured output', () => {
-  assert.throws(()=>normalizeResponse({...output,output:[output.output[1]]}),{status:502});
+test('absent evidence is a typed result that hides model claims; failed and malformed output still error', () => {
+  const none=normalizeResponse({...output,output:[output.output[1]]});
+  assert.equal(none.state,'insufficient_evidence'); assert.equal(none.answer,NO_EVIDENCE_ANSWER);
+  assert.deepEqual([none.opportunities,none.recommendations,none.sources],[[],[],[]]);
   assert.throws(()=>normalizeResponse({...output,status:'incomplete'}),{status:502});
-  assert.throws(()=>normalizeResponse({...output,output:[{type:'message',content:[{type:'output_text',text:'invalid'}]}]}),{status:502});
+  assert.throws(()=>normalizeResponse({...output,output:[output.output[0],{type:'message',content:[{type:'output_text',text:'invalid'}]}]}),{status:502});
 });
 test('provider request is read-only, bounded and uses current responses format', async () => {
   const r=await research(parseRequest(req),{apiKey:'test-placeholder',fetchImpl:async (url,init)=>{
     assert.equal(url,'https://api.perplexity.ai/v1/agent'); const body=JSON.parse(init.body);
-    assert.equal(body.store,false);assert.equal(body.max_tool_calls,3);assert.equal(body.tools.length,1);assert.equal(body.tools[0].type,'web_search');assert.equal(body.response_format.type,'json_schema');return {ok:true,json:async()=>output};
+    assert.equal(body.store,false);assert.equal(body.max_tool_calls,undefined);assert.equal(body.max_steps,4);assert.ok(!init.body.includes('test-placeholder'));assert.equal(body.tools.length,1);assert.equal(body.tools[0].type,'web_search');assert.equal(body.response_format.type,'json_schema');return {ok:true,json:async()=>output};
   }}); assert.equal(r.provider,'perplexity');
 });
 test('provider failure does not leak error or credentials; 429 and abort are surfaced', async () => {
@@ -40,4 +42,37 @@ test('quota reserves global then account in a transaction and forces trial allow
 });
 test('quota rejection rolls back both attempts and releases connection',async()=>{
   const c=fakeClient({blocked:true});await assert.rejects(reserveAttempt(c.get,'user1','Pro',300),{status:429});assert.equal(c.calls.at(-1)[0],'ROLLBACK');assert.ok(c.released());assert.equal(positiveLimit('invalid',300),300);
+});
+
+test('typed contract: source ids link leads to evidence, dropped leads are disclosed, recommendation leads must exist', () => {
+  const text=JSON.stringify({answer:'A',opportunities:[{address:'1 Example St',price:100000,source_url:source,observation_date:'2026-12-01',reasoning:'r'},{address:'1 example st.',price:5,source_url:source,observation_date:'',reasoning:''},{address:'Ghost',price:1,source_url:'https://evil.test/x',observation_date:'',reasoning:''}],
+    recommendations:[{label:'Comps',question:'Q1',agent:'flip',basis:'gap',candidate_address:'1 Example St'},{label:'X',question:'Q2',agent:'market',basis:'b',candidate_address:'Not a lead'}],unknowns:['u','u',''],assumptions:['a']});
+  const r=normalizeResponse({...output,output:[output.output[0],{type:'message',content:[{type:'output_text',text}]}]});
+  assert.equal(r.state,'completed'); assert.equal(r.opportunities.length,1,'duplicate address collapsed, fabricated link dropped');
+  const lead=r.opportunities[0]; assert.deepEqual(lead.source_ids,['s1']); assert.equal(r.sources[0].source_id,'s1'); assert.ok(r.sources[0].retrieved_at);
+  assert.equal(lead.price_kind,'observed_asking_price'); assert.equal(lead.listing_status,'unknown'); assert.equal(lead.verification,'unverified_web_lead');
+  assert.equal(r.warnings.length,1); assert.match(r.warnings[0],/1 property lead was removed/);
+  assert.equal(r.recommendations[0].candidate_address,'1 Example St'); assert.equal(r.recommendations[1].candidate_address,null);
+  assert.deepEqual(r.unknowns,['u']); assert.deepEqual(r.assumptions,['a']);
+});
+test('unknown provider cost stays null, never zero', () => {
+  const r=normalizeResponse({...output,usage:{input_tokens:1,output_tokens:1}}); assert.equal(r.usage.cost_usd,null);
+  assert.equal(normalizeResponse({...output,usage:{cost:{total_cost:1,currency:'EUR'}}}).usage.cost_usd,null);
+});
+test('fixture provider refuses production and is opt-in only', async () => {
+  assert.throws(()=>createFixtureProvider({env:{NODE_ENV:'production'}}),/not allowed in production/);
+  assert.throws(()=>providerFromEnv({NODE_ENV:'production',INVESTMENT_RESEARCH_PROVIDER:'fixture',PERPLEXITY_API_KEY:'k'}));
+  assert.equal(providerFromEnv({}),null);
+  assert.equal(providerFromEnv({PERPLEXITY_API_KEY:'k'}).id,'perplexity');
+  assert.equal(providerFromEnv({PERPLEXITY_API_KEY:'k',INVESTMENT_RESEARCH_MODEL:'bad model; drop'}).model,'openai/gpt-6-luna');
+  const f=createFixtureProvider({env:{INVESTMENT_FIXTURE_DELAY_MS:'1'}});
+  const r=await f.research({...parseRequest(req),context:''},{});
+  assert.ok(r.sources.every(s=>/FIXTURE/.test(s.title)));
+  assert.equal((await f.research({...parseRequest({...req,question:'no evidence'}),context:''},{})).state,'insufficient_evidence');
+});
+test('parseRequest validates workspace id, idempotency key and origin', () => {
+  const ok=parseRequest({...req,workspace_id:'0b6c8f3e-1d2a-4c3b-9e8f-1a2b3c4d5e6f',idempotency_key:'k_12345678',origin:'follow_up'});
+  assert.equal(ok.origin,'follow_up'); assert.equal(parseRequest({...req,origin:'evil'}).origin,'custom');
+  assert.throws(()=>parseRequest({...req,workspace_id:"1' OR 1=1"}),{status:400});
+  assert.throws(()=>parseRequest({...req,idempotency_key:'short'}),{status:400});
 });
