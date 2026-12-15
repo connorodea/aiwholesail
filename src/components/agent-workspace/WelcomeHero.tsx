@@ -50,13 +50,13 @@ export function MarketPickerHero({
             maxLength={160}
             autoComplete="off"
             placeholder="City, state, ZIP code or address"
-            className="h-14 w-full rounded-2xl !border !border-white/[0.11] !bg-white/[0.05] pl-12 pr-4 text-[15px] !text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-xl transition-[border-color,box-shadow,background-color] duration-200 motion-reduce:transition-none placeholder:!text-white/40 hover:!border-white/[0.18] focus:!border-cyan-400/60 focus:!bg-white/[0.07] focus:!shadow-[0_0_0_1px_rgba(0,196,200,0.32),0_0_38px_-6px_rgba(0,196,200,0.45)]"
+            className="h-14 w-full rounded-2xl !border !border-white/50 !bg-white/[0.05] pl-12 pr-4 text-[15px] !text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-xl transition-[border-color,box-shadow,background-color] duration-200 motion-reduce:transition-none placeholder:!text-white/60 hover:!border-white/70 focus:!border-cyan-400 focus:!bg-white/[0.07] focus:!shadow-[0_0_0_1px_rgba(0,196,200,0.32),0_0_38px_-6px_rgba(0,196,200,0.45)]"
           />
         </div>
         <button
           type="submit"
           disabled={!hasLocation}
-          className={`inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-2xl bg-cyan-500 px-6 text-[15px] font-semibold text-black shadow-[0_4px_20px_-4px_rgba(0,196,200,0.45)] transition-colors duration-150 motion-reduce:transition-none hover:bg-cyan-400 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/40 disabled:shadow-none ${FOCUS}`}
+          className={`inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-2xl bg-cyan-500 px-6 text-[15px] font-semibold text-black shadow-[0_4px_20px_-4px_rgba(0,196,200,0.45)] transition-colors duration-150 motion-reduce:transition-none hover:bg-cyan-400 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/60 disabled:shadow-none ${FOCUS}`}
         >
           <span>Open market</span>
           <ArrowRight size={16} />
@@ -69,14 +69,14 @@ export function MarketPickerHero({
             key={m}
             type="button"
             onClick={() => onDraftLocationChange(m)}
-            className={`min-h-[44px] rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 text-[13px] font-medium text-white/65 transition-colors hover:border-white/[0.16] hover:bg-white/[0.07] hover:text-white sm:min-h-[36px] ${FOCUS}`}
+            className={`min-h-[44px] rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 text-[13px] font-medium text-white/65 transition-colors hover:border-white/[0.16] hover:bg-white/[0.07] hover:text-white ${FOCUS}`}
           >
             {m}
           </button>
         ))}
       </div>
 
-      <p className="mt-4 text-[12px] text-white/45">
+      <p className="mt-4 text-[12px] text-white/60">
         Opening a market is free. Research runs only when you click.
       </p>
     </section>
@@ -124,14 +124,14 @@ export function WorkspaceEmptyHero({
             type="button"
             disabled={!canRun}
             onClick={() => onSelectStarter(prompt)}
-            className={`group flex min-h-[112px] flex-col justify-between rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5 text-left text-[15px] font-medium leading-[1.35] text-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors duration-150 motion-reduce:transition-none hover:border-white/[0.14] hover:bg-white/[0.06] hover:text-white disabled:cursor-not-allowed disabled:bg-white/[0.02] disabled:text-white/40 ${FOCUS}`}
+            className={`group flex min-h-[112px] flex-col justify-between rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5 text-left text-[15px] font-medium leading-[1.35] text-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-colors duration-150 motion-reduce:transition-none hover:border-white/[0.14] hover:bg-white/[0.06] hover:text-white disabled:cursor-not-allowed disabled:bg-white/[0.02] disabled:text-white/60 ${FOCUS}`}
           >
             <span>{label}</span>
-            <span className="mt-4 flex items-center justify-between text-white/40">
+            <span className="mt-4 flex items-center justify-between text-white/60">
               <Sparkles size={15} className="text-cyan-400/80" />
               <ArrowRight
                 size={15}
-                className="opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-x-0.5 group-hover:opacity-100 motion-reduce:transform-none motion-reduce:transition-none"
+                className="opacity-0 transition-opacity duration-150 group-hover:opacity-100 motion-reduce:transition-none"
               />
             </span>
           </button>

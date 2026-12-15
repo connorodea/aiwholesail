@@ -116,42 +116,24 @@ export function SessionTimeoutWarning() {
   );
 }
 
+// SecurityProvider sits outside BrowserRouter. Observe SPA route changes without
+// replacing history methods owned by the router or other consumers.
 function usePathname() {
-  const [pathname, setPathname] = useState(() =>
-    typeof window !== 'undefined' ? window.location.pathname : ''
-  );
+  const [pathname, setPathname] = useState(() => typeof window === 'undefined' ? '' : window.location.pathname);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    let mounted = true;
-    const sync = () => {
-      queueMicrotask(() => {
-        if (mounted) setPathname(window.location.pathname);
-      });
-    };
-
-    const origPush = window.history.pushState;
-    const origReplace = window.history.replaceState;
-
-    window.history.pushState = function (...args) {
-      const result = origPush.apply(this, args);
-      sync();
-      return result;
-    };
-    window.history.replaceState = function (...args) {
-      const result = origReplace.apply(this, args);
-      sync();
-      return result;
-    };
-
+    const sync = () => setPathname(window.location.pathname);
+    const navigation = (window as Window & { navigation?: EventTarget }).navigation;
+    navigation?.addEventListener('currententrychange', sync);
     window.addEventListener('popstate', sync);
+    // Older WebViews lack the Navigation API. React commits route changes under #root.
+    const observer = navigation ? null : new MutationObserver(sync);
+    observer?.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true });
     sync();
-
     return () => {
-      mounted = false;
+      observer?.disconnect();
+      navigation?.removeEventListener('currententrychange', sync);
       window.removeEventListener('popstate', sync);
-      window.history.pushState = origPush;
-      window.history.replaceState = origReplace;
     };
   }, []);
 
@@ -161,17 +143,7 @@ function usePathname() {
 export function SecurityStatus() {
   const { securityLevel } = useSecurity();
   const pathname = usePathname();
-  const normalizedPath = pathname.replace(/\/+$/, '') || '/';
-
-  // Hide on the agent workspace routes (/app and /app/agents) where the
-  // floating bottom-left pill overlaps the sidebar account row.
-  if (
-    normalizedPath === '/app' ||
-    normalizedPath === '/app/agents' ||
-    normalizedPath.startsWith('/app/agents/')
-  ) {
-    return null;
-  }
+  if (securityLevel === 'medium' && /^\/app(?:\/agents)?\/*$/i.test(pathname)) return null;
 
   if (securityLevel === 'low') return null;
 

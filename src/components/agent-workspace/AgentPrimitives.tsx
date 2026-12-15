@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { AGENT_DETAILS, AGENT_IDS, type InvestmentAgent } from '@/lib/investment-research';
-import { FOCUS } from './utils';
+import { agentRadioProps, FOCUS } from './utils';
 
 export function AgentOrb({ size }: { size: 'sm' | 'md' | 'lg' }) {
   const box = size === 'sm' ? 'size-7' : size === 'md' ? 'size-14' : 'size-[68px]';
@@ -36,12 +36,7 @@ export function AmbientBackdrop() {
   );
 }
 
-/**
- * iOS / macOS-inspired segmented control with a single sliding elevated pill
- * over a recessed translucent track. Overrides global [role="tablist"] and
- * [role="tab"] rules in index.css with higher-specificity !important utilities
- * so selected contrast is always crisp and legible.
- */
+// A single sliding pill tracks the selected agent as the track resizes.
 export function AgentSegmentedControl({
   agent,
   onSelect,
@@ -72,9 +67,9 @@ export function AgentSegmentedControl({
   return (
     <div
       ref={trackRef}
-      role="tablist"
+      role="radiogroup"
       aria-label="Choose agent"
-      className="relative mx-auto hidden items-center rounded-full border !border-white/[0.08] !bg-white/[0.06] p-1 backdrop-blur-xl sm:inline-flex"
+      className="relative mx-auto hidden items-center rounded-full border border-white/[0.08] bg-white/[0.06] p-1 backdrop-blur-xl sm:inline-flex"
     >
       {pill && (
         <span
@@ -83,7 +78,7 @@ export function AgentSegmentedControl({
             width: `${pill.width}px`,
             transform: `translate3d(${pill.left}px, 0, 0)`,
           }}
-          className="pointer-events-none absolute bottom-1 left-0 top-1 rounded-full bg-white/[0.14] shadow-[0_1px_3px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] transition-[transform,width] duration-200 ease-out motion-reduce:transition-none"
+          className="pointer-events-none absolute bottom-1 left-0 top-1 rounded-full bg-white/[0.14] ring-1 ring-inset ring-cyan-400 shadow-[0_1px_3px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] transition-[transform,width] duration-200 ease-out motion-reduce:transition-none"
         />
       )}
       {AGENT_IDS.map((id) => {
@@ -95,16 +90,17 @@ export function AgentSegmentedControl({
               buttonRefs.current[id] = el;
             }}
             type="button"
-            role="tab"
-            aria-selected={selected}
+            {...agentRadioProps(selected)}
+            aria-label={AGENT_DETAILS[id].name}
             onClick={() => onSelect(id)}
-            className={`relative z-10 min-h-[34px] whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12px] font-medium transition-colors duration-150 motion-reduce:transition-none lg:px-3.5 lg:text-[13px] ${
+            className={`relative z-10 min-h-[44px] min-w-11 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12px] font-medium transition-colors duration-150 motion-reduce:transition-none lg:px-3.5 lg:text-[13px] ${
               selected
-                ? `${!pill ? 'bg-white/[0.14] ' : ''}!text-cyan-300 aria-selected:!text-cyan-300`
-                : '!text-white/60 hover:!text-white/90'
+                ? `${!pill ? 'bg-white/[0.14] ' : ''}text-cyan-300`
+                : 'text-white/70 hover:text-white'
             } ${FOCUS}`}
           >
-            {AGENT_DETAILS[id].name}
+            <span className="hidden lg:inline">{AGENT_DETAILS[id].name}</span>
+            <span className="lg:hidden">{AGENT_DETAILS[id].short}</span>
           </button>
         );
       })}

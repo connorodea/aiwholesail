@@ -7,6 +7,7 @@ import {
   AGENT_DETAILS, AGENT_IDS, type AgentConfig, type InvestmentAgent, type SavedLead, type Workspace,
 } from '@/lib/investment-research';
 import { AgentOrb } from './AgentPrimitives';
+import { useDrawer } from './useDrawer';
 import { AGENT_ICONS, FOCUS } from './utils';
 
 type WorkspaceGroup = { label: string; items: Workspace[] };
@@ -46,20 +47,27 @@ export function WorkspaceSidebar({
   config,
   remaining,
 }: Props) {
+  const { closeButton, dismiss, onKeyDown, onBlur } = useDrawer(navOpen, onCloseNav);
+
   return (
     <>
       {navOpen && (
         <button
           type="button"
+          tabIndex={-1}
+          onMouseDown={event => event.preventDefault()}
           aria-label="Close menu"
           className="fixed inset-0 z-30 bg-black/65 backdrop-blur-sm md:hidden"
-          onClick={onCloseNav}
+          onClick={dismiss}
         />
       )}
       <aside
+        onKeyDown={onKeyDown}
+        onBlur={onBlur}
+        id="market-sidebar"
         aria-label="Markets and history"
-        className={`fixed inset-y-0 left-0 z-40 flex w-[min(18rem,calc(100vw-3rem))] flex-col border-r border-white/[0.07] bg-[#0b0c0e]/95 backdrop-blur-2xl transition-transform duration-200 ease-out motion-reduce:transition-none md:static md:w-72 md:translate-x-0 md:bg-white/[0.025] md:backdrop-blur-xl ${
-          navOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 z-40 flex w-[min(18rem,calc(100vw-3rem))] flex-col overflow-y-auto border-r border-white/[0.07] bg-[#08090a]/95 backdrop-blur-2xl transition-transform duration-200 ease-out motion-reduce:transition-none shrink-0 md:visible md:static md:w-72 md:translate-x-0 md:bg-white/[0.025] md:backdrop-blur-xl ${
+          navOpen ? 'translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
         {/* Top brand bar */}
@@ -73,7 +81,8 @@ export function WorkspaceSidebar({
           <button
             type="button"
             className={`grid min-h-[44px] min-w-[44px] place-items-center rounded-xl text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white md:hidden ${FOCUS}`}
-            onClick={onCloseNav}
+            ref={closeButton}
+            onClick={dismiss}
             aria-label="Close menu"
           >
             <X size={18} />
@@ -106,13 +115,13 @@ export function WorkspaceSidebar({
                   onCloseNav();
                 }}
                 aria-current={active ? 'true' : undefined}
-                className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-2.5 text-[14px] transition-colors md:min-h-[36px] ${
+                className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-2.5 text-[14px] transition-colors ${
                   active
                     ? 'bg-white/[0.08] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'
                     : 'text-white/60 hover:bg-white/[0.04] hover:text-white'
                 } ${FOCUS}`}
               >
-                <Icon size={16} className={active ? 'text-cyan-400' : 'text-white/45'} />
+                <Icon size={16} className={active ? 'text-cyan-400' : 'text-white/60'} />
                 <span>{AGENT_DETAILS[id].name}</span>
               </button>
             );
@@ -122,7 +131,7 @@ export function WorkspaceSidebar({
         <div className="mx-4 my-3.5 border-t border-white/[0.06]" />
 
         {/* Markets & saved leads history */}
-        <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+        <div className="min-h-32 flex-1 overflow-y-auto px-3 py-1">
           {workspace && saved.length > 0 && (
             <SidebarGroup label={`Saved leads · ${workspace.location}`} icon={<Bookmark size={11} />}>
               {saved.map((l) => (
@@ -133,7 +142,7 @@ export function WorkspaceSidebar({
                     onOpenCalculator(l.address, l.price);
                     onCloseNav();
                   }}
-                  className={`flex min-h-[44px] w-full items-center truncate rounded-lg px-2.5 text-left text-[13px] text-white/65 transition-colors hover:bg-white/[0.05] hover:text-white md:min-h-[34px] ${FOCUS}`}
+                  className={`flex min-h-[44px] w-full items-center rounded-lg px-2.5 text-left text-[13px] text-white/65 transition-colors hover:bg-white/[0.05] hover:text-white ${FOCUS}`}
                   title={l.address}
                 >
                   <span className="truncate">{l.address}</span>
@@ -142,7 +151,7 @@ export function WorkspaceSidebar({
             </SidebarGroup>
           )}
           {groups.length === 0 && (
-            <p className="px-2.5 text-[13px] text-white/45">Markets you research appear here.</p>
+            <p className="px-2.5 text-[13px] text-white/60">Markets you research appear here.</p>
           )}
           {groups.map((g) => (
             <SidebarGroup key={g.label} label={g.label}>
@@ -162,14 +171,14 @@ export function WorkspaceSidebar({
                         onCloseNav();
                       }}
                       aria-current={isSelected ? 'page' : undefined}
-                      className={`flex min-h-[44px] min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 text-left text-[13px] md:min-h-[34px] ${
+                      className={`flex min-h-[44px] min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 text-left text-[13px] ${
                         isSelected ? 'font-medium text-white' : 'text-white/60 group-hover:text-white'
                       } ${FOCUS}`}
                     >
-                      <MapPin size={13} className={`shrink-0 ${isSelected ? 'text-cyan-400' : 'text-white/40'}`} />
+                      <MapPin size={13} className={`shrink-0 ${isSelected ? 'text-cyan-400' : 'text-white/60'}`} />
                       <span className="truncate">{ws.location}</span>
                       {!!ws.run_count && (
-                        <span className="ml-auto shrink-0 text-[11px] tabular-nums text-white/40">
+                        <span className="ml-auto shrink-0 text-[11px] tabular-nums text-white/60">
                           {ws.run_count}
                         </span>
                       )}
@@ -178,7 +187,7 @@ export function WorkspaceSidebar({
                       type="button"
                       onClick={() => onRemoveWorkspace(ws)}
                       aria-label={`Delete ${ws.location}`}
-                      className={`mr-1 grid size-8 shrink-0 place-items-center rounded-md text-white/40 opacity-70 transition-opacity hover:bg-white/[0.06] hover:text-red-400 focus:opacity-100 md:opacity-0 md:group-hover:opacity-100 ${FOCUS}`}
+                      className={`mr-1 grid size-11 shrink-0 place-items-center rounded-md text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white ${FOCUS}`}
                     >
                       <Trash2 size={13} />
                     </button>
@@ -205,7 +214,7 @@ export function WorkspaceSidebar({
               {email.slice(0, 1) || '?'}
             </span>
             <span className="truncate">{email}</span>
-            <MoreHorizontal size={15} className="ml-auto shrink-0 text-white/40" />
+            <MoreHorizontal size={15} className="ml-auto shrink-0 text-white/60" />
           </Link>
         </div>
       </aside>
@@ -224,7 +233,7 @@ function SidebarGroup({
 }) {
   return (
     <div className="mb-4 last:mb-0">
-      <div className="mb-1.5 flex items-center gap-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-white/40">
+      <div className="mb-1.5 flex items-center gap-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-white/60">
         {icon}
         <span className="truncate">{label}</span>
       </div>
@@ -262,7 +271,7 @@ function AllowanceCard({
   }
   const trialOrNone = config.tier === 'trial' || config.tier === 'none';
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.035] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] divide-y divide-white/[0.06]">
+    <div className="rounded-2xl border border-white/[0.07] bg-white/[0.035] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] divide-y divide-white/[0.06]">
       <div className="px-3.5 py-3">
         <div className="flex items-center gap-2 text-[13px] font-semibold text-white">
           <span className="size-2 shrink-0 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(0,196,200,0.85)]" />
@@ -281,7 +290,7 @@ function AllowanceCard({
       {trialOrNone && (
         <Link
           to="/pricing"
-          className={`flex min-h-[40px] items-center justify-between px-3.5 py-2 text-[12px] font-medium text-cyan-300 transition-colors hover:bg-white/[0.04] hover:text-cyan-200 ${FOCUS}`}
+          className={`flex min-h-[44px] items-center justify-between px-3.5 py-2 text-[12px] font-medium text-cyan-300 transition-colors hover:bg-white/[0.04] hover:text-cyan-200 ${FOCUS}`}
         >
           <span>{config.tier === 'none' ? 'Start free trial' : 'Upgrade for more research'}</span>
           <ArrowRight size={13} />

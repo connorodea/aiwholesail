@@ -42,6 +42,8 @@ function AgentApp({ email }: { email: string }) {
   const [navOpen, setNavOpen] = useState(false);
   const [deskOpen, setDeskOpen] = useState(false);
   const [subject, setSubject] = useState<{ address: string; price: number | null }>({ address: '', price: null });
+  const activeMarket = useRef(activeId);
+  const focusAfterOpen = useRef(false);
   const pendingRef = useRef<Pending | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
@@ -61,9 +63,12 @@ function AgentApp({ email }: { email: string }) {
 
   // Load the selected workspace. A late result from another market is never shown here (UX-04).
   useEffect(() => {
+    activeMarket.current = activeId;
     cancel();
+    setWorkspace(null);
+    setDeskOpen(false);
     setError(''); setRuns([]); setSaved([]); setSubject({ address: '', price: null });
-    if (!activeId) { setWorkspace(null); return; }
+    if (!activeId) { focusAfterOpen.current = false; setLoadingWorkspace(false); return; }
     let live = true;
     setLoadingWorkspace(true);
     investmentApi.getWorkspace(activeId).then(data => {
@@ -76,6 +81,26 @@ function AgentApp({ email }: { email: string }) {
       .finally(() => live && setLoadingWorkspace(false));
     return () => { live = false; };
   }, [activeId, cancel, setParams]);
+
+  useEffect(() => {
+    if (workspace && focusAfterOpen.current) {
+      focusAfterOpen.current = false;
+      composerRef.current?.focus({ preventScroll: true });
+    }
+  }, [workspace]);
+
+  useEffect(() => {
+    const sidebar = window.matchMedia('(min-width: 768px)');
+    const desk = window.matchMedia('(min-width: 1280px)');
+    const resetSidebar = () => setNavOpen(false);
+    const resetDesk = () => setDeskOpen(false);
+    sidebar.addEventListener('change', resetSidebar);
+    desk.addEventListener('change', resetDesk);
+    return () => {
+      sidebar.removeEventListener('change', resetSidebar);
+      desk.removeEventListener('change', resetDesk);
+    };
+  }, []);
 
   useEffect(() => {
     if (runs.length || pending) {
@@ -94,7 +119,7 @@ function AgentApp({ email }: { email: string }) {
       setParams({ w: ws.id });
       setNavOpen(false);
       void refreshList();
-      requestAnimationFrame(() => composerRef.current?.focus());
+      focusAfterOpen.current = true;
     } catch (err) { toast.error(err instanceof Error ? err.message : 'Could not open that market.'); }
   }
 
@@ -104,19 +129,22 @@ function AgentApp({ email }: { email: string }) {
     if (!window.confirm(`Delete ${ws.location} and all its saved research? This cannot be undone.`)) return;
     try {
       await investmentApi.deleteWorkspace(ws.id);
-      if (ws.id === activeId) setParams({});
+      if (ws.id === activeMarket.current) setParams({});
       void refreshList();
     } catch { toast.error('Delete failed.'); }
   }
 
   async function updateContext(patch: { criteria?: string; property?: string }) {
     if (!workspace) return;
-    try { setWorkspace(await investmentApi.updateWorkspace(workspace.id, patch)); } catch { toast.error('Could not save your criteria.'); }
+    try {
+      const updated = await investmentApi.updateWorkspace(workspace.id, patch);
+      setWorkspace(current => current?.id === updated.id ? { ...current, ...patch } : current);
+    } catch { toast.error('Could not save your criteria.'); }
   }
 
   async function run(text: string, target: InvestmentAgent, origin: ResearchOrigin, property?: string) {
     const prompt = text.trim();
-    if (!workspace || !prompt || pendingRef.current) return;
+    if (!workspace || !prompt || pendingRef.current || blocked || loadingWorkspace) return;
     const controller = new AbortController();
     const p: Pending = { question: prompt, agent: target, workspaceId: workspace.id, controller };
     pendingRef.current = p;
@@ -146,6 +174,7 @@ function AgentApp({ email }: { email: string }) {
     if (!workspace) return;
     try {
       const lead = await investmentApi.saveLead(workspace.id, { candidate_id: o.candidate_id });
+      if (activeMarket.current !== workspace.id) return;
       setSaved(prev => [lead, ...prev.filter(l => l.id !== lead.id)]);
       toast.success('Lead saved to this market');
     } catch (err) { toast.error(err instanceof Error ? err.message : 'Could not save lead.'); }
@@ -173,7 +202,7 @@ function AgentApp({ email }: { email: string }) {
   function openCalculator(address: string, price: number | null) {
     setSubject({ address, price });
     if (agent === 'market') setAgent('flip');
-    setDeskOpen(true);
+    setDeskOpen(!window.matchMedia('(min-width: 1280px)').matches);
   }
 
   const groups = useMemo(() => groupByRecency(workspaces), [workspaces]);
@@ -183,8 +212,8 @@ function AgentApp({ email }: { email: string }) {
   const canRun = Boolean(workspace && !pending && !blocked);
 
   return (
-    <div className="relative flex h-[100dvh] w-full overflow-hidden bg-[#08090a] text-white">
-      <a href="#agent-main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-black">Skip to research</a>
+    <div className="relative flex h-[100dvh] w-full overflow-hidden bg-[#08090a] text-white [overflow-wrap:anywhere] motion-reduce:[&_*]:!transition-none motion-reduce:[&_*]:!animate-none">
+      <a href="#agent-main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-3 focus:ring-2 focus:ring-cyan-400 focus:text-sm focus:font-medium focus:text-black">Skip to research</a>
 
       <WorkspaceSidebar
         email={email}
@@ -205,7 +234,7 @@ function AgentApp({ email }: { email: string }) {
       />
 
       {/* ── Main ────────────────────────────────── */}
-      <main id="agent-main" className="relative flex min-w-0 flex-1 flex-col">
+      <main id="agent-main" tabIndex={-1} className="relative flex min-w-0 flex-1 flex-col">
         <AmbientBackdrop />
 
         <header className="relative z-10 flex h-14 shrink-0 items-center gap-2 border-b border-white/[0.06] bg-[#08090a]/60 px-3 backdrop-blur-xl sm:px-5">
@@ -214,6 +243,8 @@ function AgentApp({ email }: { email: string }) {
             onClick={() => setNavOpen(true)}
             className={`grid min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-xl text-white/75 transition-colors hover:bg-white/[0.06] hover:text-white md:hidden ${FOCUS}`}
             aria-label="Open menu"
+            aria-controls="market-sidebar"
+            aria-expanded={navOpen}
           >
             <Menu size={20} />
           </button>
@@ -223,7 +254,7 @@ function AgentApp({ email }: { email: string }) {
               type="button"
               onClick={newMarket}
               title="Change market"
-              className={`flex min-h-[36px] min-w-0 max-w-[140px] items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.04] px-3 text-[13px] font-medium text-white/90 transition-colors hover:border-white/[0.16] hover:bg-white/[0.08] lg:max-w-[220px] ${FOCUS}`}
+              className={`flex min-h-[44px] min-w-11 max-w-[140px] items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.04] px-3 text-[13px] font-medium text-white/90 transition-colors hover:border-white/[0.16] hover:bg-white/[0.08] lg:max-w-[180px] ${FOCUS}`}
             >
               <MapPin size={13} className="shrink-0 text-cyan-400" />
               <span className="truncate">{workspace.location}</span>
@@ -238,7 +269,7 @@ function AgentApp({ email }: { email: string }) {
               onClick={() => setDeskOpen(o => !o)}
               aria-expanded={deskOpen}
               aria-controls="deal-desk"
-              className={`ml-auto flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-[13px] font-medium text-white/75 transition-colors hover:bg-white/[0.06] hover:text-white sm:ml-0 sm:min-h-[36px] xl:hidden ${FOCUS}`}
+              className={`ml-auto flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-[13px] font-medium text-white/75 transition-colors hover:bg-white/[0.06] hover:text-white sm:ml-0 xl:hidden ${FOCUS}`}
             >
               <PanelRight size={16} />
               <span>Deal desk</span>
@@ -301,15 +332,15 @@ function AgentApp({ email }: { email: string }) {
             )}
 
             {error && (
-              <div role="alert" className="mt-6 flex items-start gap-2.5 rounded-2xl border border-red-500/25 bg-red-500/[0.09] px-4 py-3 text-[14px] leading-[1.5] text-red-100">
-                <AlertTriangle size={16} className="mt-0.5 shrink-0 text-red-300" />
+              <div role="alert" className="mt-6 flex items-start gap-2.5 rounded-2xl border border-white/50 bg-white/[0.08] px-4 py-3 text-[14px] leading-[1.5] text-white">
+                <AlertTriangle size={16} className="mt-0.5 shrink-0 text-white" />
                 <span>{error}</span>
               </div>
             )}
 
             {runs.length > 0 && followUps.length > 0 && !pending && (
               <section aria-labelledby="next-steps" className="mt-8">
-                <h2 id="next-steps" className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-white/45">
+                <h2 id="next-steps" className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-white/60">
                   Suggested next steps
                 </h2>
                 <div className="flex flex-wrap gap-2">
@@ -320,7 +351,7 @@ function AgentApp({ email }: { email: string }) {
                       disabled={!canRun}
                       onClick={() => void run(rec.question, rec.agent, 'follow_up', rec.candidate_address ?? undefined)}
                       title={rec.basis || rec.question}
-                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.035] px-3.5 text-[13px] font-medium text-white/85 transition-colors hover:border-white/[0.16] hover:bg-white/[0.07] hover:text-white disabled:cursor-not-allowed disabled:bg-white/[0.02] disabled:text-white/40 sm:min-h-[36px] ${FOCUS}`}
+                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.035] px-3.5 text-[13px] font-medium text-white/85 transition-colors hover:border-white/[0.16] hover:bg-white/[0.07] hover:text-white disabled:cursor-not-allowed disabled:bg-white/[0.02] disabled:text-white/60 ${FOCUS}`}
                     >
                       <span className="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] text-cyan-300">
                         {AGENT_DETAILS[rec.agent].short}
