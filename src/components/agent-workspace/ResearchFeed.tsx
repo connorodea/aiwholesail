@@ -9,6 +9,13 @@ import {
   AGENT_DETAILS, AGENT_IDS, type InvestmentAgent, type Opportunity, type Recommendation, type ResearchRun, type SavedLead,
 } from '@/lib/investment-research';
 import { AgentOrb } from './AgentPrimitives';
+
+const addressKey = (address: string) => address.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const PRICE_LABEL: Record<string, string> = {
+  observed_asking_price: 'Observed asking price',
+  recorded_sale_price: 'Recorded sale price (comp, not for sale)',
+  other_reported_price: 'Reported price',
+};
 import { domain, FOCUS, usd } from './utils';
 
 export function UserBubble({ agent, text }: { agent: InvestmentAgent; text: string }) {
@@ -79,7 +86,8 @@ export function RunView({
   onAnalyze,
   onCalculator,
 }: RunProps) {
-  const savedKeys = new Set(saved.map((l) => l.candidate_id));
+  // Match saved leads by address so the same property shows Saved in every run.
+  const savedKeys = new Set(saved.map((l) => addressKey(l.address)));
   const sourceById = new Map(run.sources.map((s) => [s.source_id, s]));
 
   return (
@@ -176,7 +184,7 @@ export function RunView({
               </h4>
               <div className="mt-2.5 grid gap-3">
                 {run.opportunities.map((o) => {
-                  const isSaved = Boolean(o.candidate_id && savedKeys.has(o.candidate_id));
+                  const isSaved = savedKeys.has(addressKey(o.address));
                   return (
                     <div
                       key={o.candidate_id || o.address}
@@ -203,7 +211,7 @@ export function RunView({
                               {o.price == null ? 'Price unknown' : usd(o.price)}
                             </p>
                             {o.price != null && (
-                              <p className="mt-0.5 text-[11px] text-white/60">Observed asking price</p>
+                              <p className="mt-0.5 text-[11px] text-white/60">{PRICE_LABEL[o.price_kind] ?? 'Reported price'}</p>
                             )}
                           </div>
                         </div>

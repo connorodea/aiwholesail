@@ -47,7 +47,7 @@ export function WorkspaceComposer({
     <div className="relative z-10 px-3 pb-3 pt-1 sm:px-6 sm:pb-5">
       <form
         onSubmit={handleFormSubmit}
-        className="mx-auto w-full max-w-3xl rounded-3xl border border-white/50 bg-[#08090a]/95 p-3 shadow-[0_8px_32px_rgba(0,0,0,0.45),0_0_40px_-14px_rgba(0,196,200,0.28),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-2xl transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none focus-within:border-cyan-400 focus-within:shadow-[0_0_0_1px_rgba(0,196,200,0.24),0_12px_48px_-10px_rgba(0,196,200,0.42),inset_0_1px_0_rgba(255,255,255,0.08)] sm:p-3.5"
+        className="mx-auto w-full max-w-3xl rounded-3xl border border-cyan-500/45 bg-[#08090a]/95 p-3 shadow-[0_8px_32px_rgba(0,0,0,0.45),0_0_0_1px_rgba(0,196,200,0.10),0_10px_60px_-14px_rgba(0,196,200,0.5),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-2xl transition-[border-color,box-shadow] duration-200 motion-reduce:transition-none focus-within:border-cyan-400 focus-within:shadow-[0_0_0_1px_rgba(0,196,200,0.24),0_12px_48px_-10px_rgba(0,196,200,0.42),inset_0_1px_0_rgba(255,255,255,0.08)] sm:p-3.5"
       >
         <label htmlFor="agent-question" className="sr-only">
           Ask the {details.name} agent

@@ -20,7 +20,7 @@ export type ResearchRun = {
 export type Workspace = { id: string; location: string; criteria: string; property: string; created_at: string; updated_at: string; run_count?: number; lead_count?: number };
 export type SavedLead = { id: string; workspace_id: string; candidate_id: string | null; address: string; price: number | null; source_url: string | null; observation_date: string | null; notes: string; created_at: string };
 export type ResearchRequest = { agent: InvestmentAgent; location: string; question: string; criteria: string; property: string; workspace_id: string; idempotency_key: string; origin: ResearchOrigin };
-export type AgentConfig = { enabled: boolean; tier: string; research_allowed: boolean };
+export type AgentConfig = { enabled: boolean; tier: string; research_allowed: boolean; is_trial?: boolean; daily_limit?: number; remaining_today?: number };
 
 export class ResearchRequestError extends Error {
   constructor(message: string, public code?: string) { super(message); }

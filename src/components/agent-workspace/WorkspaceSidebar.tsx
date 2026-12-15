@@ -269,7 +269,8 @@ function AllowanceCard({
       </div>
     );
   }
-  const trialOrNone = config.tier === 'trial' || config.tier === 'none';
+  const trialOrNone = config.tier === 'trial' || config.tier === 'none' || Boolean(config.is_trial);
+  const credits = remaining ?? config.remaining_today ?? null;
   return (
     <div className="rounded-2xl border border-white/[0.07] bg-white/[0.035] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] divide-y divide-white/[0.06]">
       <div className="px-3.5 py-3">
@@ -278,13 +279,13 @@ function AllowanceCard({
           <span className="capitalize">
             {config.tier === 'none'
               ? 'No active plan'
-              : `${config.tier === 'trial' ? 'Free trial' : config.tier} plan`}
+              : config.is_trial || config.tier === 'trial' ? `${config.tier === 'trial' ? 'Free' : config.tier} trial` : `${config.tier} plan`}
           </span>
         </div>
         <p className="mt-1 text-[12px] leading-[1.4] tabular-nums text-white/60">
-          {remaining === null
+          {credits === null
             ? 'Daily research credits reset at midnight UTC.'
-            : `${remaining} research credit${remaining === 1 ? '' : 's'} left today.`}
+            : `${credits} research credit${credits === 1 ? '' : 's'} left today.`}
         </p>
       </div>
       {trialOrNone && (

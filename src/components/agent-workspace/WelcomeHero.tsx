@@ -40,7 +40,7 @@ export function MarketPickerHero({
         </label>
         <div className="relative flex-1">
           <MapPin
-            className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-cyan-400"
+            className="pointer-events-none absolute left-4 top-1/2 z-10 size-5 -translate-y-1/2 text-cyan-400"
             aria-hidden
           />
           <input
