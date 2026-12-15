@@ -2,13 +2,14 @@
 const express = require('express');
 const { createHash } = require('node:crypto');
 const { ResearchError, parseRequest, providerFromEnv } = require('../lib/investment/research');
-const { reserveAttempt, positiveLimit } = require('../lib/investment/quota');
+const { reserveAttempt, positiveLimit, readAllowance } = require('../lib/investment/quota');
 const { createStore } = require('../lib/investment/store');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PROMPT_VERSION = 'investment-research-v2';
 const RESEARCH_TIMEOUT_MS = 75_000;
-const MAX_INFLIGHT_PER_PROCESS = 8;
+// Perplexity rate-limits bursts on low usage tiers (measured 2026-12-15: 5 of 6 parallel calls got 429).
+const DEFAULT_MAX_INFLIGHT = 2;
 const FORMULA_VERSIONS = ['underwriting-v2'];
 
 const EVENTS = Object.freeze({
@@ -58,7 +59,9 @@ function buildInvestmentRouter({ db, authenticate, attachSubscription, getProvid
 
   router.get('/config', auth, handle(async (req, res) => {
     const enabled = env.INVESTMENT_AGENT_ENABLED === 'true' && Boolean(getProvider());
-    res.json({ enabled, tier: req.subscription?.tier || 'none', research_allowed: ['trial', 'Pro', 'Elite'].includes(req.subscription?.tier) });
+    const tier = req.subscription?.tier || 'none';
+    const allowance = await readAllowance(db.query, req.user.id, tier);
+    res.json({ enabled, tier, research_allowed: ['trial', 'Pro', 'Elite'].includes(tier), ...allowance });
   }));
 
   router.get('/workspaces', auth, handle(async (req, res) => {
@@ -179,7 +182,7 @@ function buildInvestmentRouter({ db, authenticate, attachSubscription, getProvid
     const context = request.workspaceId ? await store.recentContext(userId, workspace.id) : request.context;
     const requestHash = createHash('sha256').update(JSON.stringify([PROMPT_VERSION, provider.id, provider.model, request.agent, request.location, request.question, request.criteria, request.property])).digest('hex');
     const idempotencyKey = request.idempotencyKey || `auto_${requestHash.slice(0, 40)}_${Date.now()}`;
-    if (inflight >= MAX_INFLIGHT_PER_PROCESS) return res.status(429).json({ error: 'Research is busy. Try again shortly.', code: 'server_busy' });
+    if (inflight >= positiveLimit(env.INVESTMENT_MAX_INFLIGHT, DEFAULT_MAX_INFLIGHT)) return res.status(429).json({ error: 'Research is busy. Try again shortly.', code: 'server_busy' });
     const begun = await store.beginRun(userId, { workspaceId: workspace.id, agent: request.agent, location: request.location, question: request.question, origin: request.origin, requestHash, idempotencyKey });
     if (begun.replay) return res.json({ ...begun.replay, cached: true, remaining_today: null });
     const run = begun.run;

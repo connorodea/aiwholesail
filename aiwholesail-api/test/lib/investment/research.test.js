@@ -45,7 +45,7 @@ test('quota rejection rolls back both attempts and releases connection',async()=
 });
 
 test('typed contract: source ids link leads to evidence, dropped leads are disclosed, recommendation leads must exist', () => {
-  const text=JSON.stringify({answer:'A',opportunities:[{address:'1 Example St',price:100000,source_url:source,observation_date:'2026-12-01',reasoning:'r'},{address:'1 example st.',price:5,source_url:source,observation_date:'',reasoning:''},{address:'Ghost',price:1,source_url:'https://evil.test/x',observation_date:'',reasoning:''}],
+  const text=JSON.stringify({answer:'A',opportunities:[{address:'1 Example St',price:100000,price_type:'asking',source_url:source,observation_date:'2026-12-01',reasoning:'r'},{address:'1 example st.',price:5,source_url:source,observation_date:'',reasoning:''},{address:'Ghost',price:1,source_url:'https://evil.test/x',observation_date:'',reasoning:''}],
     recommendations:[{label:'Comps',question:'Q1',agent:'flip',basis:'gap',candidate_address:'1 Example St'},{label:'X',question:'Q2',agent:'market',basis:'b',candidate_address:'Not a lead'}],unknowns:['u','u',''],assumptions:['a']});
   const r=normalizeResponse({...output,output:[output.output[0],{type:'message',content:[{type:'output_text',text}]}]});
   assert.equal(r.state,'completed'); assert.equal(r.opportunities.length,1,'duplicate address collapsed, fabricated link dropped');
@@ -75,4 +75,11 @@ test('parseRequest validates workspace id, idempotency key and origin', () => {
   assert.equal(ok.origin,'follow_up'); assert.equal(parseRequest({...req,origin:'evil'}).origin,'custom');
   assert.throws(()=>parseRequest({...req,workspace_id:"1' OR 1=1"}),{status:400});
   assert.throws(()=>parseRequest({...req,idempotency_key:'short'}),{status:400});
+});
+
+test('closed sales are labelled as sold, not as asking prices', () => {
+  const text=JSON.stringify({answer:'A',opportunities:[{address:'9 Sold Ave',price:59900,price_type:'sold',source_url:source,observation_date:'2026-10-26',reasoning:'r'},{address:'8 Odd Rd',price:70000,price_type:'bogus',source_url:source,observation_date:'',reasoning:''}],recommendations:[],unknowns:[],assumptions:[]});
+  const r=normalizeResponse({...output,output:[output.output[0],{type:'message',content:[{type:'output_text',text}]}]});
+  assert.equal(r.opportunities[0].price_kind,'recorded_sale_price'); assert.equal(r.opportunities[0].listing_status,'sold');
+  assert.equal(r.opportunities[1].price_kind,'other_reported_price','unknown price_type never defaults to asking');
 });

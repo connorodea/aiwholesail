@@ -33,4 +33,13 @@ async function reserveAttempt(getClient, userId, tier, globalLimit = 300) {
     throw error;
   } finally { client.release(); }
 }
-module.exports = { reserveAttempt, positiveLimit };
+// Read-only allowance summary for the UI; reserveAttempt stays the only gate.
+async function readAllowance(query, userId, tier) {
+  if (!Object.hasOwn(LIMITS, tier)) return { is_trial: false, daily_limit: 0, remaining_today: 0 };
+  const sub = await query('SELECT is_trial FROM subscribers WHERE user_id = $1 AND subscribed = true AND (subscription_end IS NULL OR subscription_end > NOW()) AND (NOT is_trial OR trial_end > NOW()) LIMIT 1', [userId]);
+  const isTrial = Boolean(sub.rows[0]?.is_trial);
+  const dailyLimit = isTrial ? LIMITS.trial : LIMITS[tier];
+  const used = await query(`SELECT attempts FROM investment_research_quota WHERE scope = $1 AND window_start = (NOW() AT TIME ZONE 'UTC')::date`, [`user:${userId}`]);
+  return { is_trial: isTrial, daily_limit: dailyLimit, remaining_today: Math.max(0, dailyLimit - Number(used.rows[0]?.attempts || 0)) };
+}
+module.exports = { reserveAttempt, positiveLimit, readAllowance, LIMITS };

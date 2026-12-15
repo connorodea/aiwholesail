@@ -81,6 +81,8 @@ test('investment workspace API against real Postgres', { skip }, async t => {
     assert.equal(r.body.state, 'completed');
     assert.equal(r.body.cached, false);
     assert.equal(r.body.remaining_today, 2, 'trial = 3/day even when trialling Elite');
+    const cfg = await call(alice, 'GET', '/config');
+    assert.deepEqual([cfg.body.is_trial, cfg.body.daily_limit, cfg.body.remaining_today], [true, 3, 2]);
     assert.ok(r.body.opportunities.length > 0);
     for (const o of r.body.opportunities) {
       assert.ok(r.body.sources.some(s => s.url === o.source_url && o.source_ids.includes(s.source_id)), 'DATA-01 lead link matches returned source');
