@@ -95,7 +95,7 @@ function buildInvestmentRouter({ db, authenticate, attachSubscription, getProvid
     const workspaceId = id(req, res, 'id');
     if (!workspaceId) return;
     if (!(await store.deleteWorkspace(req.user.id, workspaceId))) return res.status(404).json({ error: 'Workspace not found.', code: 'not_found' });
-    res.status(204).end();
+    res.json({ deleted: true });
   }));
 
   router.get('/workspaces/:id/runs', auth, handle(async (req, res) => {
@@ -135,7 +135,7 @@ function buildInvestmentRouter({ db, authenticate, attachSubscription, getProvid
     const leadId = workspaceId && id(req, res, 'leadId');
     if (!leadId) return;
     if (!(await store.deleteLead(req.user.id, workspaceId, leadId))) return res.status(404).json({ error: 'Lead not found.', code: 'not_found' });
-    res.status(204).end();
+    res.json({ deleted: true });
   }));
 
   router.get('/workspaces/:id/underwriting', auth, handle(async (req, res) => {

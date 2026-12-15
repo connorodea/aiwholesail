@@ -221,7 +221,7 @@ test('investment workspace API against real Postgres', { skip }, async t => {
     const ws = (await call(alice, 'GET', '/workspaces')).body.workspaces.find(w => w.location === 'Detroit, MI');
     const runIds = (await ownerPool.query('SELECT id FROM investment_research_runs WHERE workspace_id = $1', [ws.id])).rows.map(r => r.id);
     assert.ok(runIds.length);
-    assert.equal((await call(alice, 'DELETE', `/workspaces/${ws.id}`)).status, 204);
+    assert.equal((await call(alice, 'DELETE', `/workspaces/${ws.id}`)).status, 200);
     for (const table of ['investment_research_runs', 'investment_saved_leads']) {
       const { rows } = await ownerPool.query(`SELECT COUNT(*)::int AS n FROM ${table} WHERE workspace_id = $1`, [ws.id]);
       assert.equal(rows[0].n, 0, table);

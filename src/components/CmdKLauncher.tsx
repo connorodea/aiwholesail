@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Sparkles, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocation } from "react-router-dom";
+import { AGENT_HOME_ENABLED } from "@/lib/investment-research";
 
 /**
  * Floating launcher for the Cmd+K AI agent modal.
@@ -21,6 +22,13 @@ function isAppRoute(pathname: string): boolean {
   // Show the FAB on all in-product routes — everything lives under /app/*.
   // Hide on marketing pages so logged-out flows aren't cluttered.
   return pathname.startsWith("/app");
+}
+
+// The investment workspace is itself the agent; its composer sits where the FAB would.
+function isAgentWorkspace(pathname: string, search: string): boolean {
+  if (pathname === "/app/agents") return true;
+  const params = new URLSearchParams(search);
+  return AGENT_HOME_ENABLED && pathname === "/app" && !params.has("mode") && !params.has("zpid");
 }
 
 export function CmdKLauncher() {
@@ -61,6 +69,7 @@ export function CmdKLauncher() {
 
   if (!session?.access_token) return null;
   if (!isAppRoute(location.pathname)) return null;
+  if (isAgentWorkspace(location.pathname, location.search)) return null;
 
   return (
     <>
