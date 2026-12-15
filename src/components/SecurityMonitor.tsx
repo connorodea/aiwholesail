@@ -116,9 +116,63 @@ export function SessionTimeoutWarning() {
   );
 }
 
+function usePathname() {
+  const [pathname, setPathname] = useState(() =>
+    typeof window !== 'undefined' ? window.location.pathname : ''
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let mounted = true;
+    const sync = () => {
+      queueMicrotask(() => {
+        if (mounted) setPathname(window.location.pathname);
+      });
+    };
+
+    const origPush = window.history.pushState;
+    const origReplace = window.history.replaceState;
+
+    window.history.pushState = function (...args) {
+      const result = origPush.apply(this, args);
+      sync();
+      return result;
+    };
+    window.history.replaceState = function (...args) {
+      const result = origReplace.apply(this, args);
+      sync();
+      return result;
+    };
+
+    window.addEventListener('popstate', sync);
+    sync();
+
+    return () => {
+      mounted = false;
+      window.removeEventListener('popstate', sync);
+      window.history.pushState = origPush;
+      window.history.replaceState = origReplace;
+    };
+  }, []);
+
+  return pathname;
+}
+
 export function SecurityStatus() {
   const { securityLevel } = useSecurity();
-  
+  const pathname = usePathname();
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/';
+
+  // Hide on the agent workspace routes (/app and /app/agents) where the
+  // floating bottom-left pill overlaps the sidebar account row.
+  if (
+    normalizedPath === '/app' ||
+    normalizedPath === '/app/agents' ||
+    normalizedPath.startsWith('/app/agents/')
+  ) {
+    return null;
+  }
+
   if (securityLevel === 'low') return null;
 
   const getSecurityIcon = () => {
