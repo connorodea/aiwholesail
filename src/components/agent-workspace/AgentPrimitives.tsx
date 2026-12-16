@@ -68,7 +68,14 @@ export function AgentSegmentedControl({
     if (!track || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(update);
     ro.observe(track);
-    return () => ro.disconnect();
+    let active = true;
+    document.fonts?.ready.then(() => {
+      if (active) update();
+    }).catch(() => {});
+    return () => {
+      active = false;
+      ro.disconnect();
+    };
   }, [agent]);
 
   return (
@@ -101,10 +108,10 @@ export function AgentSegmentedControl({
             {...agentRadioProps(selected)}
             aria-label={AGENT_DETAILS[id].name}
             onClick={() => onSelect(id)}
-            className={`group relative z-10 flex min-h-[48px] min-w-[82px] flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-full px-3.5 py-1.5 transition-colors duration-150 motion-reduce:transition-none lg:min-w-[110px] lg:px-4 ${
+            className={`group relative z-10 flex min-h-[46px] min-w-[64px] flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-full px-2.5 py-1 transition-colors duration-150 motion-reduce:transition-none sm:min-w-[68px] sm:px-3 lg:px-3.5 2xl:min-w-[108px] 2xl:px-4 ${
               selected
                 ? `${!pill ? 'lg-pill-active ' : ''}text-cyan-200`
-                : 'text-white/80 hover:text-white'
+                : 'text-white/85 hover:text-white'
             } ${FOCUS}`}
           >
             <Icon
@@ -113,8 +120,8 @@ export function AgentSegmentedControl({
               aria-hidden
               className={`shrink-0 transition-colors duration-150 motion-reduce:transition-none ${
                 selected
-                  ? 'text-cyan-400 drop-shadow-[0_0_8px_rgba(0,196,200,0.6)]'
-                  : 'text-white/80 group-hover:text-white'
+                  ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(0,196,200,0.6)]'
+                  : 'text-white/85 group-hover:text-white'
               }`}
             />
             <span className={`text-[11px] leading-[1.2] tracking-[0.005em] ${selected ? 'font-semibold' : 'font-medium'}`}>

@@ -15,7 +15,7 @@ export const SAMPLE_MARKETS = [
 ] as const;
 
 export const FOCUS =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090a]';
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300';
 
 export const usd = (n: number) =>
   new Intl.NumberFormat('en-US', {

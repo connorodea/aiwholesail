@@ -23,7 +23,7 @@ export function UserBubble({ agent, text }: { agent: InvestmentAgent; text: stri
   return (
     <div className="flex justify-end">
       <div className="lg-surface max-w-[88%] rounded-3xl rounded-br-lg px-4 py-3 text-[15px] leading-[1.5] text-white sm:max-w-[82%]">
-        <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-cyan-400">
+        <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.05em] text-cyan-300">
           {AGENT_DETAILS[agent].name}
         </span>
         <span className="whitespace-pre-wrap">{text}</span>
@@ -47,17 +47,17 @@ export function PendingRunCard({
     <div role="status" aria-live="polite" className="mt-8">
       <UserBubble agent={agent} text={question} />
       <div className="lg-surface-teal mt-5 flex items-start gap-3.5 rounded-2xl p-4">
-        <Loader2 className="mt-0.5 size-5 shrink-0 animate-spin text-cyan-400 motion-reduce:animate-none" />
+        <Loader2 className="mt-0.5 size-5 shrink-0 animate-spin text-cyan-300 motion-reduce:animate-none" />
         <div className="min-w-0 flex-1">
           <p className="text-[15px] font-medium text-white">Researching {location}…</p>
-          <p className="mt-0.5 text-[13px] leading-[1.45] text-white/70">
+          <p className="mt-0.5 text-[13px] leading-[1.45] text-white/80">
             Searching public sources. This usually takes 20–60 seconds.
           </p>
         </div>
         <button
           type="button"
           onClick={onCancel}
-          className={`lg-btn inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-white/90 hover:text-white ${FOCUS}`}
+          className={`lg-btn inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium text-white/95 hover:text-white ${FOCUS}`}
         >
           <Square size={11} />
           <span>Stop</span>
@@ -99,19 +99,19 @@ export function RunView({
           <AgentOrb size="sm" />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-white/65">
-            <span className="font-semibold text-cyan-400">{AGENT_DETAILS[run.agent].name}</span>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-white/75">
+            <span className="font-semibold text-cyan-300">{AGENT_DETAILS[run.agent].name}</span>
             <span>· {run.location}</span>
             <time dateTime={run.researched_at}>· {new Date(run.researched_at).toLocaleString()}</time>
             {run.cached && (
-              <span className="lg-btn rounded-full px-2.5 py-0.5 text-[11px] text-white/75">
+              <span className="rounded-full border border-white/25 bg-white/[0.08] px-2.5 py-0.5 text-[11px] text-white/80">
                 Saved result (not re-run)
               </span>
             )}
           </div>
 
           {run.state === 'insufficient_evidence' && (
-            <div className="lg-surface mt-3.5 flex items-start gap-2.5 rounded-2xl !border-white/35 px-4 py-3 text-[14px] leading-[1.5] text-white">
+            <div className="lg-surface mt-3.5 flex items-start gap-2.5 rounded-2xl !border-white/50 px-4 py-3 text-[14px] leading-[1.5] text-white">
               <AlertTriangle size={16} className="mt-0.5 shrink-0 text-white" />
               <span>
                 No evidence found. Nothing below is a finding. Try a nearby ZIP code or a specific address.
@@ -143,19 +143,19 @@ export function RunView({
                 ),
                 p: ({ children }) => <p className="leading-[1.62] text-white/85">{children}</p>,
                 ul: ({ children }) => (
-                  <ul className="list-disc space-y-1.5 pl-5 text-white/85 marker:text-white/60">
+                  <ul className="list-disc space-y-1.5 pl-5 text-white/90 marker:text-white/75">
                     {children}
                   </ul>
                 ),
                 ol: ({ children, start }) => (
-                  <ol start={start} className="list-decimal space-y-1.5 pl-5 text-white/85 marker:text-white/60">
+                  <ol start={start} className="list-decimal space-y-1.5 pl-5 text-white/90 marker:text-white/75">
                     {children}
                   </ol>
                 ),
                 li: ({ children }) => <li className="leading-[1.58]">{children}</li>,
                 strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
                 blockquote: ({ children }) => (
-                  <blockquote className="border-l-2 border-white/[0.15] pl-3.5 text-white/70">
+                  <blockquote className="border-l-2 border-white/30 pl-3.5 text-white/80">
                     {children}
                   </blockquote>
                 ),
@@ -171,9 +171,9 @@ export function RunView({
                     <table className="w-full min-w-[520px] border-collapse text-left text-[13px] tabular-nums">{children}</table>
                   </div>
                 ),
-                thead: ({ children }) => <thead className="bg-white/[0.05] text-white/75">{children}</thead>,
+                thead: ({ children }) => <thead className="bg-white/[0.06] text-white/85">{children}</thead>,
                 th: ({ children }) => <th className="px-3 py-2 font-semibold">{children}</th>,
-                td: ({ children }) => <td className="border-t border-white/[0.08] px-3 py-2 align-top text-white/90">{children}</td>,
+                td: ({ children }) => <td className="border-t border-white/[0.12] px-3 py-2 align-top text-white/90">{children}</td>,
               }}
             >
               {run.answer}
@@ -189,7 +189,7 @@ export function RunView({
           {/* Liquid Glass Property Lead Cards */}
           {run.opportunities.length > 0 && (
             <section className="mt-6" aria-label="Property leads">
-              <h4 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-white/65">
+              <h4 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-white/75">
                 Property leads to verify ({run.opportunities.length})
               </h4>
               <div className="mt-2.5 grid gap-3">
@@ -206,7 +206,7 @@ export function RunView({
                             <p className="break-words text-[16px] font-semibold leading-[1.3] tracking-[-0.015em] text-white">
                               {o.address}
                             </p>
-                            <p className="mt-1 text-[12px] text-white/65">
+                            <p className="mt-1 text-[12px] text-white/75">
                               Web lead · status unverified · observed {o.observation_date}
                             </p>
                           </div>
@@ -214,20 +214,20 @@ export function RunView({
                             <p
                               className={`tabular-nums tracking-[-0.02em] ${
                                 o.price == null
-                                  ? 'text-[14px] font-medium text-white/65'
+                                  ? 'text-[14px] font-medium text-white/75'
                                   : 'text-[20px] font-semibold leading-[1.15] text-white'
                               }`}
                             >
                               {o.price == null ? 'Price unknown' : usd(o.price)}
                             </p>
                             {o.price != null && (
-                              <p className="mt-0.5 text-[11px] text-white/65">{PRICE_LABEL[o.price_kind] ?? 'Reported price'}</p>
+                              <p className="mt-0.5 text-[11px] text-white/75">{PRICE_LABEL[o.price_kind] ?? 'Reported price'}</p>
                             )}
                           </div>
                         </div>
 
                         {o.reasoning && (
-                          <p className="mt-3 text-[14px] leading-[1.55] text-white/80">{o.reasoning}</p>
+                          <p className="mt-3 text-[14px] leading-[1.55] text-white/85">{o.reasoning}</p>
                         )}
 
                         {o.source_ids.length > 0 && (
@@ -241,11 +241,11 @@ export function RunView({
                                   href={s!.url}
                                   target="_blank"
                                   rel="noopener noreferrer nofollow"
-                                  className={`lg-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 py-0.5 text-[12px] text-white/80 hover:text-white ${FOCUS}`}
+                                  className={`lg-btn inline-flex min-h-[44px] max-w-full items-center gap-1.5 rounded-full px-3 py-0.5 text-[12px] text-white/85 hover:text-white ${FOCUS}`}
                                 >
-                                  <ExternalLink size={11} className="shrink-0 text-white/65" />
-                                  <span>{domain(s!.url)}</span>
-                                  {s!.date && <span className="text-white/65">· {s!.date}</span>}
+                                  <ExternalLink size={11} className="shrink-0 text-white/75" />
+                                  <span className="truncate">{domain(s!.url)}</span>
+                                  {s!.date && <span className="shrink-0 text-white/75">· {s!.date}</span>}
                                 </a>
                               ))}
                           </div>
@@ -253,33 +253,33 @@ export function RunView({
                       </div>
 
                       {/* Liquid Glass action bar */}
-                      <div className="flex flex-wrap items-center gap-2 border-t border-white/[0.09] bg-black/20 px-4 py-3 text-[12px] sm:px-5">
+                      <div className="flex flex-wrap items-center gap-2 border-t border-white/[0.12] bg-black/25 px-4 py-3 text-[12px] sm:px-5">
                         <button
                           type="button"
                           onClick={() => onSave(o)}
                           disabled={isSaved || !o.candidate_id}
-                          className={`lg-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 font-medium text-white/90 hover:text-white disabled:cursor-default disabled:text-white/65 ${FOCUS}`}
+                          className={`lg-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 font-medium text-white/95 hover:text-white disabled:cursor-default disabled:text-white/70 ${FOCUS}`}
                         >
                           {isSaved ? (
-                            <BookmarkCheck size={13} className="text-cyan-400" />
+                            <BookmarkCheck size={13} className="text-cyan-300" />
                           ) : (
-                            <Bookmark size={13} className="text-white/70" />
+                            <Bookmark size={13} className="text-white/80" />
                           )}
                           <span>{isSaved ? 'Saved' : 'Save lead'}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => onCalculator(o)}
-                          className={`lg-btn inline-flex min-h-[44px] items-center rounded-full px-3.5 font-medium text-white/90 hover:text-white ${FOCUS}`}
+                          className={`lg-btn inline-flex min-h-[44px] items-center rounded-full px-3.5 font-medium text-white/95 hover:text-white ${FOCUS}`}
                         >
                           Run numbers
                         </button>
                         <button
                           type="button"
                           onClick={() => onPipeline(o)}
-                          className={`lg-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 font-medium text-white/90 hover:text-white ${FOCUS}`}
+                          className={`lg-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 font-medium text-white/95 hover:text-white ${FOCUS}`}
                         >
-                          <KanbanSquare size={13} className="text-white/70" />
+                          <KanbanSquare size={13} className="text-white/80" />
                           <span>Pipeline</span>
                         </button>
                         {run.agent === 'wholesale' && <BuyerMatch opportunity={o} />}
@@ -290,7 +290,7 @@ export function RunView({
                               type="button"
                               disabled={busy}
                               onClick={() => onAnalyze(o, target)}
-                              className={`lg-btn-teal inline-flex min-h-[44px] items-center gap-1 rounded-full px-3.5 font-medium text-cyan-200 hover:text-white disabled:text-white/60 ${FOCUS}`}
+                              className={`lg-btn-teal inline-flex min-h-[44px] items-center gap-1 rounded-full px-3.5 font-medium text-cyan-200 hover:text-white disabled:text-white/65 ${FOCUS}`}
                             >
                               <span>{AGENT_DETAILS[target].short}</span>
                               <ArrowRight className="size-3" />
@@ -314,22 +314,22 @@ export function RunView({
 
           {run.sources.length > 0 && (
             <details className="lg-surface mt-5 rounded-2xl px-4">
-              <summary className={`min-h-11 cursor-pointer py-3 text-[13px] font-medium text-white/70 hover:text-white ${FOCUS}`}>
+              <summary className={`min-h-[44px] cursor-pointer py-3.5 text-[13px] font-medium leading-[1.45] text-white/80 hover:text-white ${FOCUS}`}>
                 Sources ({run.sources.length}) · retrieved {new Date(run.researched_at).toLocaleDateString()}
               </summary>
-              <ol className="mt-3 space-y-2 border-t border-white/[0.08] pt-3 pb-3 text-[13px]">
+              <ol className="mt-3 space-y-2 border-t border-white/[0.12] pb-3 pt-3 text-[13px]">
                 {run.sources.map((s) => (
                   <li key={s.url} className="flex flex-wrap items-baseline gap-x-2.5">
-                    <span className="tabular-nums text-[12px] text-white/65">{s.source_id}</span>
+                    <span className="tabular-nums text-[12px] text-white/75">{s.source_id}</span>
                     <a
                       href={s.url}
                       target="_blank"
                       rel="noopener noreferrer nofollow"
-                      className={`inline-flex min-h-11 min-w-11 flex-1 basis-28 items-center text-white/85 underline decoration-white/25 underline-offset-2 transition-colors hover:text-white hover:decoration-white/60 ${FOCUS}`}
+                      className={`inline-flex min-h-11 min-w-11 flex-1 basis-28 items-center text-white/90 underline decoration-white/30 underline-offset-2 transition-colors hover:text-white hover:decoration-white/70 ${FOCUS}`}
                     >
                       {s.title}
                     </a>
-                    <span className="ml-auto text-[12px] tabular-nums text-white/65">
+                    <span className="ml-auto text-[12px] tabular-nums text-white/75">
                       {s.date || 'date unknown'}
                     </span>
                   </li>
@@ -346,8 +346,8 @@ export function RunView({
 function InfoList({ title, items }: { title: string; items: string[] }) {
   return (
     <div className="lg-surface rounded-2xl p-4">
-      <h5 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-white/65">{title}</h5>
-      <ul className="mt-2 list-disc space-y-1.5 pl-4 text-[13px] leading-[1.5] text-white/80 marker:text-white/65">
+      <h5 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-white/75">{title}</h5>
+      <ul className="mt-2 list-disc space-y-1.5 pl-4 text-[13px] leading-[1.5] text-white/85 marker:text-white/75">
         {items.map((i) => (
           <li key={i}>{i}</li>
         ))}
@@ -382,7 +382,7 @@ function BuyerMatch({ opportunity }: { opportunity: Opportunity }) {
 
   if (state === 'done') {
     return (
-      <span className="self-center text-[12px] text-white/60">
+      <span className="self-center text-[12px] text-white/75">
         {matches.length ? (
           `Buyers: ${matches.map((m) => `${m.name} (${m.score})`).join(', ')}`
         ) : (
@@ -402,12 +402,12 @@ function BuyerMatch({ opportunity }: { opportunity: Opportunity }) {
       type="button"
       onClick={match}
       disabled={state === 'loading'}
-      className={`lg-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 font-medium text-white/90 hover:text-white disabled:text-white/60 ${FOCUS}`}
+      className={`lg-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 font-medium text-white/95 hover:text-white disabled:text-white/65 ${FOCUS}`}
     >
       {state === 'loading' ? (
         <Loader2 size={13} className="animate-spin motion-reduce:animate-none" />
       ) : (
-        <Users size={13} className="text-white/70" />
+        <Users size={13} className="text-white/80" />
       )}
       <span>Match buyers</span>
     </button>
