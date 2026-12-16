@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AlertTriangle, Loader2, MapPin, Menu, PanelRight } from 'lucide-react';
 import { AgentSegmentedControl, AmbientBackdrop } from '@/components/agent-workspace/AgentPrimitives';
+import '@/components/agent-workspace/glass.css';
 import { DealDesk } from '@/components/agent-workspace/DealDesk';
 import { PendingRunCard, RunView } from '@/components/agent-workspace/ResearchFeed';
 import { FOCUS } from '@/components/agent-workspace/utils';
@@ -222,7 +223,9 @@ function AgentApp({ email }: { email: string }) {
 
   return (
     <div className="relative flex h-[100dvh] w-full overflow-hidden bg-[#08090a] text-white [color-scheme:dark] [overflow-wrap:anywhere] motion-reduce:[&_*]:!transition-none motion-reduce:[&_*]:!animate-none">
-      <a href="#agent-main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-3 focus:ring-2 focus:ring-cyan-400 focus:text-sm focus:font-medium focus:text-black">Skip to research</a>
+      <a href="#agent-main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-3 focus:text-sm focus:font-medium focus:text-black focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-cyan-300">Skip to research</a>
+
+      <AmbientBackdrop />
 
       <WorkspaceSidebar
         email={email}
@@ -243,14 +246,12 @@ function AgentApp({ email }: { email: string }) {
       />
 
       {/* ── Main ────────────────────────────────── */}
-      <main id="agent-main" tabIndex={-1} className="relative flex min-w-0 flex-1 flex-col">
-        <AmbientBackdrop />
-
-        <header className="relative z-10 flex h-14 shrink-0 items-center gap-2 border-b border-white/[0.06] bg-[#08090a]/60 px-3 backdrop-blur-xl sm:px-5">
+      <main id="agent-main" tabIndex={-1} className="relative z-10 flex min-w-0 flex-1 flex-col">
+        <header className="lg-edge-fade-top pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-3 pb-4 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 sm:pt-3.5 lg:px-5">
           <button
             type="button"
             onClick={() => setNavOpen(true)}
-            className={`grid min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-xl text-white/75 transition-colors hover:bg-white/[0.06] hover:text-white md:hidden ${FOCUS}`}
+            className={`lg-btn lg-btn-float pointer-events-auto grid min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-full text-white/90 hover:text-white md:hidden ${FOCUS}`}
             aria-label="Open menu"
             aria-controls="market-sidebar"
             aria-expanded={navOpen}
@@ -263,14 +264,14 @@ function AgentApp({ email }: { email: string }) {
               type="button"
               onClick={newMarket}
               title="Change market"
-              className={`flex min-h-[44px] min-w-11 max-w-[140px] items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.04] px-3 text-[13px] font-medium text-white/90 transition-colors hover:border-white/[0.16] hover:bg-white/[0.08] lg:max-w-[180px] ${FOCUS}`}
+              className={`lg-btn lg-btn-float pointer-events-auto flex min-h-[44px] min-w-[44px] max-w-[140px] shrink items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-white/95 hover:text-white md:max-w-[110px] lg:max-w-[170px] xl:max-w-[185px] ${FOCUS}`}
             >
-              <MapPin size={13} className="shrink-0 text-cyan-400" />
+              <MapPin size={13} className="shrink-0 text-cyan-300" />
               <span className="truncate">{workspace.location}</span>
             </button>
           )}
 
-          <AgentSegmentedControl agent={agent} onSelect={setAgent} />
+          <AgentSegmentedControl agent={agent} onSelect={setAgent} className="pointer-events-auto mx-auto hidden sm:inline-flex" />
 
           {workspace && (
             <button
@@ -278,7 +279,7 @@ function AgentApp({ email }: { email: string }) {
               onClick={() => setDeskOpen(o => !o)}
               aria-expanded={deskOpen}
               aria-controls="deal-desk"
-              className={`ml-auto flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-[13px] font-medium text-white/75 transition-colors hover:bg-white/[0.06] hover:text-white sm:ml-0 xl:hidden ${FOCUS}`}
+              className={`lg-btn lg-btn-float pointer-events-auto ml-auto flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-white/90 hover:text-white sm:ml-0 xl:hidden ${FOCUS}`}
             >
               <PanelRight size={16} />
               <span>Deal desk</span>
@@ -286,8 +287,8 @@ function AgentApp({ email }: { email: string }) {
           )}
         </header>
 
-        <div className="relative z-10 min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-3xl px-4 pb-8 sm:px-6">
+        <div className={`relative z-10 min-h-0 flex-1 overflow-y-auto scroll-pt-[calc(5.25rem+env(safe-area-inset-top))] sm:scroll-pt-[calc(6.5rem+env(safe-area-inset-top))] ${workspace ? 'scroll-pb-[calc(20.5rem+env(safe-area-inset-bottom))] sm:scroll-pb-[calc(15.5rem+env(safe-area-inset-bottom))]' : 'scroll-pb-[calc(7.5rem+env(safe-area-inset-bottom))] sm:scroll-pb-8'}`}>
+          <div className="mx-auto w-full max-w-3xl px-4 pt-[calc(4.75rem+env(safe-area-inset-top))] sm:px-6 sm:pt-[calc(6rem+env(safe-area-inset-top))]">
             {!workspace && !loadingWorkspace && (
               <MarketPickerHero
                 draftLocation={draftLocation}
@@ -304,17 +305,17 @@ function AgentApp({ email }: { email: string }) {
             )}
 
             {workspace && !loadingWorkspace && blocked && (
-              <div role="status" className="mt-6 flex flex-col gap-3 rounded-2xl border border-cyan-500/30 bg-cyan-500/[0.06] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div role="status" className="lg-surface-teal mt-6 flex flex-col gap-3 rounded-2xl px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="text-[14px] leading-[1.5]">
                   <p className="font-semibold text-white">{config?.enabled ? 'Research needs an active trial or plan' : 'Research is not available yet'}</p>
-                  <p className="mt-0.5 text-white/70">
+                  <p className="mt-0.5 text-white/80">
                     {config?.enabled
                       ? 'You can still open markets, review saved research and run the numbers. Start a free trial to run new research.'
                       : 'You can still review saved research and run the numbers.'}
                   </p>
                 </div>
                 {config?.enabled && (
-                  <Link to="/pricing" className={`inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl bg-cyan-500 px-4 text-[14px] font-semibold text-black hover:bg-cyan-400 ${FOCUS}`}>
+                  <Link to="/pricing" className={`inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-cyan-500 px-5 text-[14px] font-semibold text-black shadow-[0_4px_20px_-4px_rgba(0,196,200,0.5),inset_0_1px_0_rgba(255,255,255,0.45)] transition-colors hover:bg-cyan-400 ${FOCUS}`}>
                     Start free trial
                   </Link>
                 )}
@@ -359,7 +360,7 @@ function AgentApp({ email }: { email: string }) {
             )}
 
             {error && (
-              <div role="alert" className="mt-6 flex items-start gap-2.5 rounded-2xl border border-white/50 bg-white/[0.08] px-4 py-3 text-[14px] leading-[1.5] text-white">
+              <div role="alert" className="lg-surface mt-6 flex items-start gap-2.5 rounded-2xl !border-white/50 px-4 py-3 text-[14px] leading-[1.5] text-white">
                 <AlertTriangle size={16} className="mt-0.5 shrink-0 text-white" />
                 <span>{error}</span>
               </div>
@@ -367,7 +368,7 @@ function AgentApp({ email }: { email: string }) {
 
             {runs.length > 0 && nextSteps.length > 0 && !pending && !blocked && (
               <section aria-labelledby="next-steps" className="mt-8">
-                <h2 id="next-steps" className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-white/60">
+                <h2 id="next-steps" className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-white/75">
                   {followUps.length ? 'Suggested next steps' : `Try one of these in ${workspace?.location ?? 'this market'}`}
                 </h2>
                 <div className="flex flex-wrap gap-2">
@@ -378,9 +379,9 @@ function AgentApp({ email }: { email: string }) {
                       disabled={!canRun}
                       onClick={() => void run(rec.question, rec.agent, 'follow_up', rec.candidate_address ?? undefined)}
                       title={rec.basis || rec.question}
-                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.035] px-3.5 text-[13px] font-medium text-white/85 transition-colors hover:border-white/[0.16] hover:bg-white/[0.07] hover:text-white disabled:cursor-not-allowed disabled:bg-white/[0.02] disabled:text-white/60 ${FOCUS}`}
+                      className={`lg-btn inline-flex min-h-[44px] items-center gap-2 rounded-full px-3.5 py-2 text-left text-[13px] font-medium text-white/95 hover:text-white disabled:cursor-not-allowed disabled:text-white/65 ${FOCUS}`}
                     >
-                      <span className="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] text-cyan-300">
+                      <span className="shrink-0 whitespace-nowrap rounded-full bg-cyan-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] text-cyan-200 ring-1 ring-inset ring-cyan-300/40">
                         {AGENT_DETAILS[rec.agent].short}
                       </span>
                       <span>{rec.label}</span>
@@ -390,24 +391,29 @@ function AgentApp({ email }: { email: string }) {
               </section>
             )}
 
-            <div ref={bottomRef} />
+            <div ref={bottomRef} className={workspace ? 'h-[calc(20.5rem+env(safe-area-inset-bottom))] sm:h-[calc(15.5rem+env(safe-area-inset-bottom))]' : 'h-[calc(7.5rem+env(safe-area-inset-bottom))] sm:h-12'} />
           </div>
         </div>
 
-        {workspace && (
-          <WorkspaceComposer
-            workspace={workspace}
-            agent={agent}
-            onSelectAgent={setAgent}
-            question={question}
-            onQuestionChange={setQuestion}
-            onSubmit={() => void run(question, agent, 'custom')}
-            composerRef={composerRef}
-            blocked={blocked}
-            canRun={canRun}
-            subjectAddress={subject.address}
-          />
-        )}
+        <div className={`lg-edge-fade-bottom pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2.5 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-5 sm:px-6 sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] ${!workspace ? 'sm:hidden' : ''}`}>
+          <div className="pointer-events-auto flex w-full justify-center sm:hidden">
+            <AgentSegmentedControl agent={agent} onSelect={setAgent} className="inline-flex max-w-full" />
+          </div>
+          {workspace && (
+            <WorkspaceComposer
+              workspace={workspace}
+              agent={agent}
+              onSelectAgent={setAgent}
+              question={question}
+              onQuestionChange={setQuestion}
+              onSubmit={() => void run(question, agent, 'custom')}
+              composerRef={composerRef}
+              blocked={blocked}
+              canRun={canRun}
+              subjectAddress={subject.address}
+            />
+          )}
+        </div>
       </main>
 
       {workspace && (
