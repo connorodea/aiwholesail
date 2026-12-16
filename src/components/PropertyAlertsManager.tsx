@@ -261,8 +261,8 @@ export const PropertyAlertsManager = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
           <h2 className="text-2xl font-bold flex items-center gap-2">
             <Bell className="h-6 w-6" />
             Property Alerts
@@ -270,7 +270,7 @@ export const PropertyAlertsManager = () => {
           <p className="text-muted-foreground">
             Get notified when new investment opportunities match your criteria
           </p>
-          <div className="flex items-center gap-4 mt-2 text-sm">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-sm">
             <span className="text-muted-foreground">
               Plan: {subscription?.subscribed ?
                 (isElite ? 'Elite ($99/month)' : 'Pro ($49/month)') :

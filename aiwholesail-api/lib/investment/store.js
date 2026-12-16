@@ -19,7 +19,7 @@ function createStore(db) {
 
   async function listWorkspaces(userId, { limit = 50 } = {}) {
     const { rows } = await query(
-      `SELECT w.*, (SELECT COUNT(*) FROM investment_research_runs r WHERE r.workspace_id = w.id AND r.user_id = w.user_id) AS run_count,
+      `SELECT w.*, (SELECT COUNT(*) FROM investment_research_runs r WHERE r.workspace_id = w.id AND r.user_id = w.user_id AND r.status IN ('completed', 'insufficient_evidence')) AS run_count,
               (SELECT COUNT(*) FROM investment_saved_leads l WHERE l.workspace_id = w.id AND l.user_id = w.user_id) AS lead_count
          FROM investment_workspaces w WHERE w.user_id = $1 ORDER BY w.updated_at DESC LIMIT $2`, [userId, limit]);
     return rows.map(workspaceRow);
@@ -77,7 +77,7 @@ function createStore(db) {
     let cursor = '';
     if (before) { values.push(before); cursor = `AND started_at < $${values.length}`; }
     const { rows } = await query(
-      `SELECT * FROM (SELECT * FROM investment_research_runs WHERE workspace_id = $1 AND user_id = $2 AND status <> 'running' ${cursor}
+      `SELECT * FROM (SELECT * FROM investment_research_runs WHERE workspace_id = $1 AND user_id = $2 AND status IN ('completed', 'insufficient_evidence') ${cursor}
          ORDER BY started_at DESC LIMIT $3) recent ORDER BY started_at ASC`, values);
     return rows.map(runView);
   }

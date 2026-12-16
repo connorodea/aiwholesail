@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AlertTriangle, Loader2, MapPin, Menu, PanelRight } from 'lucide-react';
 import { AgentSegmentedControl, AmbientBackdrop } from '@/components/agent-workspace/AgentPrimitives';
@@ -164,6 +164,11 @@ function AgentApp({ email }: { email: string }) {
       if (pendingRef.current !== p || controller.signal.aborted) return;
       const message = err instanceof Error ? err.message : 'Research failed. Please try again.';
       setError(message);
+      // Quota and entitlement errors change what the sidebar should say.
+      if (err instanceof ResearchRequestError && ['daily_quota', 'platform_quota', 'entitlement_required'].includes(err.code ?? '')) {
+        if (err.code === 'daily_quota') setRemaining(0);
+        investmentApi.config().then(setConfig).catch(() => {});
+      }
       if (err instanceof ResearchRequestError && err.code !== 'account_busy') setQuestion(prompt);
     } finally {
       if (pendingRef.current === p) { pendingRef.current = null; setPending(null); }
@@ -208,11 +213,15 @@ function AgentApp({ email }: { email: string }) {
   const groups = useMemo(() => groupByRecency(workspaces), [workspaces]);
   const lastForAgent = [...runs].reverse().find(r => r.agent === agent && r.state === 'completed');
   const followUps: Recommendation[] = lastForAgent?.recommendations ?? [];
+  // Never leave a dead end: without evidence-based follow-ups, offer the agent's starter research.
+  const nextSteps: Recommendation[] = followUps.length
+    ? followUps
+    : AGENT_DETAILS[agent].actions.map(([label, question]) => ({ label, question, agent }));
   const blocked = !config?.enabled ? 'Research is not enabled yet.' : !config.research_allowed ? 'Start a free trial or subscribe to run research.' : '';
   const canRun = Boolean(workspace && !pending && !blocked);
 
   return (
-    <div className="relative flex h-[100dvh] w-full overflow-hidden bg-[#08090a] text-white [overflow-wrap:anywhere] motion-reduce:[&_*]:!transition-none motion-reduce:[&_*]:!animate-none">
+    <div className="relative flex h-[100dvh] w-full overflow-hidden bg-[#08090a] text-white [color-scheme:dark] [overflow-wrap:anywhere] motion-reduce:[&_*]:!transition-none motion-reduce:[&_*]:!animate-none">
       <a href="#agent-main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-3 focus:ring-2 focus:ring-cyan-400 focus:text-sm focus:font-medium focus:text-black">Skip to research</a>
 
       <WorkspaceSidebar
@@ -294,6 +303,24 @@ function AgentApp({ email }: { email: string }) {
               </div>
             )}
 
+            {workspace && !loadingWorkspace && blocked && (
+              <div role="status" className="mt-6 flex flex-col gap-3 rounded-2xl border border-cyan-500/30 bg-cyan-500/[0.06] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="text-[14px] leading-[1.5]">
+                  <p className="font-semibold text-white">{config?.enabled ? 'Research needs an active trial or plan' : 'Research is not available yet'}</p>
+                  <p className="mt-0.5 text-white/70">
+                    {config?.enabled
+                      ? 'You can still open markets, review saved research and run the numbers. Start a free trial to run new research.'
+                      : 'You can still review saved research and run the numbers.'}
+                  </p>
+                </div>
+                {config?.enabled && (
+                  <Link to="/pricing" className={`inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl bg-cyan-500 px-4 text-[14px] font-semibold text-black hover:bg-cyan-400 ${FOCUS}`}>
+                    Start free trial
+                  </Link>
+                )}
+              </div>
+            )}
+
             {workspace && !loadingWorkspace && runs.length === 0 && !pending && (
               <WorkspaceEmptyHero
                 workspace={workspace}
@@ -338,13 +365,13 @@ function AgentApp({ email }: { email: string }) {
               </div>
             )}
 
-            {runs.length > 0 && followUps.length > 0 && !pending && (
+            {runs.length > 0 && nextSteps.length > 0 && !pending && !blocked && (
               <section aria-labelledby="next-steps" className="mt-8">
                 <h2 id="next-steps" className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-white/60">
-                  Suggested next steps
+                  {followUps.length ? 'Suggested next steps' : `Try one of these in ${workspace?.location ?? 'this market'}`}
                 </h2>
                 <div className="flex flex-wrap gap-2">
-                  {followUps.map(rec => (
+                  {nextSteps.map(rec => (
                     <button
                       key={rec.question}
                       type="button"

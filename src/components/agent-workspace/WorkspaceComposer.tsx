@@ -92,7 +92,7 @@ export function WorkspaceComposer({
             })}
           </div>
           <span className="hidden truncate text-[12px] text-white/60 sm:inline">
-            {subjectAddress ? `Focus: ${subjectAddress}` : 'Uses 1 research credit · Enter to send'}
+            {blocked ? blocked : subjectAddress ? `Focus: ${subjectAddress}` : 'Uses 1 research credit · Enter to send'}
           </span>
           <button
             type="submit"
