@@ -178,7 +178,7 @@ export function SequenceManager() {
 
   return (
     <Tabs defaultValue="templates" className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <TabsList>
           <TabsTrigger value="templates">Templates</TabsTrigger>
           <TabsTrigger value="active">

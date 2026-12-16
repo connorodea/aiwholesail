@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import {
   AlertTriangle, ArrowRight, Bookmark, BookmarkCheck, ExternalLink, KanbanSquare, Loader2, Square, Users,
 } from 'lucide-react';
@@ -123,6 +124,7 @@ export function RunView({
             {/* Links inside model text are not vetted; only returned sources are clickable. */}
             <ReactMarkdown
               skipHtml
+              remarkPlugins={[remarkGfm]}
               components={{
                 a: ({ children }) => <span className="text-white">{children}</span>,
                 img: () => null,
@@ -164,6 +166,14 @@ export function RunView({
                   </code>
                 ),
                 hr: () => <hr className="my-4 border-white/[0.08]" />,
+                table: ({ children }) => (
+                  <div className="-mx-1 overflow-x-auto rounded-xl border border-white/[0.08]">
+                    <table className="w-full min-w-[520px] border-collapse text-left text-[13px] tabular-nums">{children}</table>
+                  </div>
+                ),
+                thead: ({ children }) => <thead className="bg-white/[0.04] text-white/70">{children}</thead>,
+                th: ({ children }) => <th className="px-3 py-2 font-semibold">{children}</th>,
+                td: ({ children }) => <td className="border-t border-white/[0.06] px-3 py-2 align-top text-white/85">{children}</td>,
               }}
             >
               {run.answer}

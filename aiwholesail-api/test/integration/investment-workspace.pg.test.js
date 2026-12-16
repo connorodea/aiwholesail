@@ -167,7 +167,11 @@ test('investment workspace API against real Postgres', { skip }, async t => {
     const quotaRow = await ownerPool.query(`SELECT attempts FROM investment_research_quota WHERE scope = $1`, [`user:${alice.id}`]);
     assert.equal(quotaRow.rows[0].attempts, 10);
     const rejected = await ownerPool.query(`SELECT status, error_code FROM investment_research_runs WHERE user_id = $1 AND status = 'rejected'`, [alice.id]);
-    assert.deepEqual(rejected.rows.map(r => r.error_code), ['quota']);
+    assert.deepEqual(rejected.rows.map(r => r.error_code), ['daily_quota']);
+    assert.equal(fourth.body.code, 'daily_quota');
+    const hist = await call(alice, 'GET', `/workspaces/${ws.id}`);
+    assert.ok(hist.body.runs.every(x => ['completed', 'insufficient_evidence'].includes(x.state)), 'rejected runs never appear in history');
+    assert.equal((await call(alice, 'GET', '/workspaces')).body.workspaces.find(w => w.id === ws.id).run_count, hist.body.runs.length);
   });
 
   await t.test('COST-01 global: platform monthly cap rejects before provider call', async () => {
@@ -178,6 +182,7 @@ test('investment workspace API against real Postgres', { skip }, async t => {
     const r = await research(bob, ws);
     env.INVESTMENT_MONTHLY_RUN_LIMIT = '100000';
     assert.equal(r.status, 429);
+    assert.equal(r.body.code, 'platform_quota');
     assert.equal(calls, before);
   });
 

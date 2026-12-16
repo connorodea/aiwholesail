@@ -198,7 +198,7 @@ function buildInvestmentRouter({ db, authenticate, attachSubscription, getProvid
       try {
         quota = await reserveAttempt(db.getClient, userId, req.subscription.tier, positiveLimit(env.INVESTMENT_MONTHLY_RUN_LIMIT, 300));
       } catch (err) {
-        await store.finishRunError(userId, run.id, 'rejected', err instanceof ResearchError && err.status === 429 ? 'quota' : 'admission_unavailable');
+        await store.finishRunError(userId, run.id, 'rejected', err instanceof ResearchError && err.status === 429 ? err.code : 'admission_unavailable');
         throw err;
       }
       if (controller.signal.aborted) throw new ResearchError(499, 'Research was cancelled.', 'cancelled');
