@@ -80,7 +80,7 @@ November 2026 medians and days on market, and routed follow-ups to the Flip and 
 
 ## 5. Recommended next improvements (ranked by impact on activation and paid conversion)
 
-1. **Trial allowance is too small to finish one journey.** 3 research credits/day ran out in the
+1. **Trial allowance is too small to finish one journey.** 3 research credits/day (now 10, owner decision 2026-12-15) ran out in the
    middle of Journey 1+2. At ~$0.006/run, 10/day for trials costs ≤ $0.06/user/day. *Owner decision.*
 2. **One agent, not two.** The old Cmd-K agent (Claude + Zillow scraper) still pops "Meet your AI
    Agent" on every app page. Point Cmd-K at `/app/agents` or retire it. *Owner decision.*

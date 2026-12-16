@@ -38,7 +38,7 @@ function fakeClient({trial=false,blocked=false}={}) {
   return {get:async()=>client,calls,released:()=>release};
 }
 test('quota reserves global then account in a transaction and forces trial allowance',async()=>{
-  const c=fakeClient({trial:true});const r=await reserveAttempt(c.get,'user1','Elite',300);assert.equal(r.remaining_today,2);assert.deepEqual(c.calls[2][1],['global','month',300]);assert.deepEqual(c.calls[3][1],['user:user1','day',3]);assert.equal(c.calls[4][0],'COMMIT'); assert.ok(c.released());
+  const c=fakeClient({trial:true});const r=await reserveAttempt(c.get,'user1','Elite',300);assert.equal(r.remaining_today,9);assert.deepEqual(c.calls[2][1],['global','month',300]);assert.deepEqual(c.calls[3][1],['user:user1','day',10],'trial allowance applies even when trialling Elite');assert.equal(c.calls[4][0],'COMMIT'); assert.ok(c.released());
 });
 test('quota rejection rolls back both attempts and releases connection',async()=>{
   const c=fakeClient({blocked:true});await assert.rejects(reserveAttempt(c.get,'user1','Pro',300),{status:429});assert.equal(c.calls.at(-1)[0],'ROLLBACK');assert.ok(c.released());assert.equal(positiveLimit('invalid',300),300);

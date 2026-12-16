@@ -1,7 +1,8 @@
 'use strict';
 
 const { ResearchError } = require('./research');
-const LIMITS = Object.freeze({ trial: 3, Pro: 10, Elite: 20 });
+// Trial raised from 3 to 10 on 2026-12-15 (owner decision): 3 ran out mid-journey; ~$0.006/run.
+const LIMITS = Object.freeze({ trial: 10, Pro: 10, Elite: 20 });
 const positiveLimit = (value, defaultValue) => {
   const n = Number(value);
   return Number.isSafeInteger(n) && n > 0 && n <= 100000 ? n : defaultValue;

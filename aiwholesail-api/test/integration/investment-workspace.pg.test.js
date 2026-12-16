@@ -80,9 +80,9 @@ test('investment workspace API against real Postgres', { skip }, async t => {
     assert.equal(r.status, 200);
     assert.equal(r.body.state, 'completed');
     assert.equal(r.body.cached, false);
-    assert.equal(r.body.remaining_today, 2, 'trial = 3/day even when trialling Elite');
+    assert.equal(r.body.remaining_today, 9, 'trial = 10/day even when trialling Elite');
     const cfg = await call(alice, 'GET', '/config');
-    assert.deepEqual([cfg.body.is_trial, cfg.body.daily_limit, cfg.body.remaining_today], [true, 3, 2]);
+    assert.deepEqual([cfg.body.is_trial, cfg.body.daily_limit, cfg.body.remaining_today], [true, 10, 9]);
     assert.ok(r.body.opportunities.length > 0);
     for (const o of r.body.opportunities) {
       assert.ok(r.body.sources.some(s => s.url === o.source_url && o.source_ids.includes(s.source_id)), 'DATA-01 lead link matches returned source');
@@ -157,14 +157,15 @@ test('investment workspace API against real Postgres', { skip }, async t => {
     assert.deepEqual(parallel.map(r => r.status).sort(), [200, 429]);
     assert.equal(parallel.find(r => r.status === 429).body.code, 'account_busy');
     const before = calls;
-    const third = await research(alice, ws);
+    let third;
+    for (let i = 0; i < 8; i += 1) third = await research(alice, ws);
     assert.equal(third.status, 200);
     assert.equal(third.body.remaining_today, 0);
     const fourth = await research(alice, ws);
     assert.equal(fourth.status, 429);
-    assert.equal(calls - before, 1, 'exhausted attempt never reaches the provider');
+    assert.equal(calls - before, 8, 'exhausted attempt never reaches the provider');
     const quotaRow = await ownerPool.query(`SELECT attempts FROM investment_research_quota WHERE scope = $1`, [`user:${alice.id}`]);
-    assert.equal(quotaRow.rows[0].attempts, 3);
+    assert.equal(quotaRow.rows[0].attempts, 10);
     const rejected = await ownerPool.query(`SELECT status, error_code FROM investment_research_runs WHERE user_id = $1 AND status = 'rejected'`, [alice.id]);
     assert.deepEqual(rejected.rows.map(r => r.error_code), ['quota']);
   });

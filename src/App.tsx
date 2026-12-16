@@ -15,7 +15,7 @@ import { AGENT_HOME_ENABLED } from "@/lib/investment-research";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { FacebookPixel } from "@/components/FacebookPixel";
 import { SEOHead } from "@/components/SEOHead";
-import { CmdKAgent } from "@/components/CmdKAgent";
+import { AgentShortcut } from "@/components/AgentShortcut";
 import { CmdKLauncher } from "@/components/CmdKLauncher";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
@@ -153,8 +153,8 @@ const App = () => (
             <SEOHead />
             <Toaster />
             <Sonner />
-            <CmdKAgent />
             <BrowserRouter>
+              <AgentShortcut />
               <CmdKLauncher />
               <ScrollToTop />
               <GoogleAnalytics />
