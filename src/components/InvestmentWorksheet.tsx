@@ -90,12 +90,12 @@ export default function InvestmentWorksheet({ agent, workspaceId, subject, obser
       <div className="mb-2 px-1">
         <div className="flex items-center gap-1.5">
           <Calculator className="size-3.5 text-cyan-400" aria-hidden />
-          <h3 id="uw-title" className="text-[12px] font-semibold uppercase tracking-[0.06em] text-white/60">
+          <h3 id="uw-title" className="text-[12px] font-semibold uppercase tracking-[0.06em] text-white/65">
             {mode === 'wholesale' ? 'Offer & assignment math' : 'Flip profit math'}
           </h3>
         </div>
-        <p className="mt-1 text-[12px] leading-[1.45] text-white/60">
-          {subject ? <>For <span className="font-medium text-white/90">{subject}</span>. </> : null}
+        <p className="mt-1 text-[12px] leading-[1.45] text-white/65">
+          {subject ? <>For <span className="font-medium text-white/95">{subject}</span>. </> : null}
           Enter numbers you verified. The agent never fills these in for you.
         </p>
       </div>
@@ -104,22 +104,22 @@ export default function InvestmentWorksheet({ agent, workspaceId, subject, obser
         <button
           type="button"
           onClick={() => edit('acquisition', String(observedPrice))}
-          className="mb-2.5 flex min-h-[44px] w-full items-center rounded-2xl border border-cyan-500/25 bg-cyan-500/[0.09] px-3.5 py-2.5 text-left text-[13px] font-medium text-cyan-300 transition-colors hover:bg-cyan-500/[0.15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090a]"
+          className={`lg-btn-teal mb-2.5 flex min-h-[44px] w-full items-center rounded-2xl px-3.5 py-2.5 text-left text-[13px] font-medium text-cyan-200 hover:text-white ${FOCUS}`}
         >
           Use observed asking price {usd(observedPrice)} as purchase price
         </button>
       )}
 
-      {/* iOS Inset Grouped numeric form */}
-      <div className="overflow-hidden rounded-2xl border border-white/40 bg-white/[0.035] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] divide-y divide-white/40">
+      {/* Liquid Glass Inset Grouped numeric form */}
+      <div className="lg-surface overflow-hidden rounded-2xl divide-y divide-white/[0.1]">
         {FIELDS.filter(([k]) => visible.includes(k)).map(([key, label, hint]) => (
           <label
             key={key}
-            className="block px-3.5 py-2.5 transition-[background-color,box-shadow] focus-within:bg-white/[0.045] focus-within:shadow-[inset_2px_0_0_0_rgba(0,196,200,0.85)]"
+            className="block px-3.5 py-2.5 transition-[background-color,box-shadow] focus-within:bg-white/[0.05] focus-within:shadow-[inset_2px_0_0_0_rgba(0,196,200,0.9)]"
           >
-            <span className="block text-[12px] font-medium !text-white/60">{label}</span>
+            <span className="block text-[12px] font-medium !text-white/65">{label}</span>
             <div className="relative mt-0.5 flex h-11 items-center">
-              <span className="pointer-events-none select-none pr-1.5 text-[15px] text-white/60">$</span>
+              <span className="pointer-events-none select-none pr-1.5 text-[15px] text-white/65">$</span>
               <input
                 type="number"
                 min={0}
@@ -132,20 +132,20 @@ export default function InvestmentWorksheet({ agent, workspaceId, subject, obser
                 className="no-spinner h-11 min-w-0 w-full !border-0 !border-transparent !bg-transparent p-0 text-[15px] tabular-nums !text-white !shadow-none placeholder:!text-white/60 focus:!border-transparent focus:!shadow-none focus-visible:!outline focus-visible:!outline-2 focus-visible:!outline-cyan-400"
               />
             </div>
-            {hint && <span className="mt-0.5 block text-[11px] font-normal leading-[1.4] text-white/60">{hint}</span>}
+            {hint && <span className="mt-0.5 block text-[11px] font-normal leading-[1.4] text-white/65">{hint}</span>}
           </label>
         ))}
       </div>
 
       {result && !result.ok && (
-        <ul role="alert" className="mt-3 space-y-1 rounded-2xl border border-white/50 bg-white/[0.08] px-3.5 py-2.5 text-[12px] text-white">
+        <ul role="alert" className="lg-surface mt-3 space-y-1 rounded-2xl !border-white/35 px-3.5 py-2.5 text-[12px] text-white">
           {result.errors.map(e => <li key={e}>{e}</li>)}
         </ul>
       )}
 
       {result?.ok && (
         <div
-          className="mt-3 rounded-2xl border border-white/[0.08] bg-white/[0.04] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
+          className="lg-surface mt-3 rounded-2xl p-4"
           aria-live="polite"
         >
           {mode === 'wholesale' ? (
@@ -165,7 +165,7 @@ export default function InvestmentWorksheet({ agent, workspaceId, subject, obser
                 <Row label="Estimated profit" value={usd(result.flip.net)} strong />
                 <Row label="ROI on total cost" value={result.flip.roi === null ? 'N/A' : `${result.flip.roi.toFixed(1)}%`} />
               </dl>
-              <div className="border-t border-white/[0.07] pt-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-white/60">
+              <div className="border-t border-white/[0.08] pt-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-white/65">
                 Scenarios
               </div>
               <dl className="space-y-2">
@@ -177,18 +177,18 @@ export default function InvestmentWorksheet({ agent, workspaceId, subject, obser
             </div>
           )}
           {result.assumptions.map(a => <p key={a} className="mt-2.5 text-[12px] leading-[1.45] text-white">{a}</p>)}
-          <details className="mt-3 border-t border-white/[0.07] pt-2.5 text-[12px] text-white/60">
-            <summary className={`min-h-11 cursor-pointer py-3 hover:text-white/80 ${FOCUS}`}>How this is calculated ({FORMULA_VERSION})</summary>
+          <details className="mt-3 border-t border-white/[0.08] pt-2.5 text-[12px] text-white/65">
+            <summary className={`min-h-11 cursor-pointer py-3 hover:text-white/90 ${FOCUS}`}>How this is calculated ({FORMULA_VERSION})</summary>
             {mode === 'wholesale'
-              ? <p className="mt-1.5 leading-[1.5] text-white/60">Buyer max = ARV − rehab − holding − resale − buyer profit. Max offer = buyer max − assignment fee − your costs. No 70% rule is applied.</p>
-              : <p className="mt-1.5 leading-[1.5] text-white/60">Project cost = purchase + rehab + holding + resale. Profit = ARV − project cost. ROI = profit ÷ project cost. Pre-tax.</p>}
+              ? <p className="mt-1.5 leading-[1.5] text-white/65">Buyer max = ARV − rehab − holding − resale − buyer profit. Max offer = buyer max − assignment fee − your costs. No 70% rule is applied.</p>
+              : <p className="mt-1.5 leading-[1.5] text-white/65">Project cost = purchase + rehab + holding + resale. Profit = ARV − project cost. ROI = profit ÷ project cost. Pre-tax.</p>}
           </details>
           {workspaceId && (
             <button
               type="button"
               onClick={save}
               disabled={saveState === 'saving'}
-              className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-white/[0.08] px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-white/[0.14] disabled:cursor-not-allowed disabled:bg-white/[0.05] disabled:text-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090a]"
+              className={`lg-btn mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:text-white/60 ${FOCUS}`}
             >
               {saveState === 'saving' ? <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" /> : saveState === 'saved' ? <Check className="size-3.5 text-cyan-400" /> : null}
               {saveState === 'saved' ? 'Saved to this market' : saveState === 'error' ? 'Save failed — retry' : 'Save numbers'}
@@ -197,7 +197,7 @@ export default function InvestmentWorksheet({ agent, workspaceId, subject, obser
         </div>
       )}
 
-      <p className="mt-2.5 px-1 text-[11px] leading-[1.45] text-white/60">
+      <p className="mt-2.5 px-1 text-[11px] leading-[1.45] text-white/65">
         Estimates only. Not an appraisal, offer, or financial advice.
       </p>
     </section>
