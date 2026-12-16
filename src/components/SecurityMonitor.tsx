@@ -116,9 +116,35 @@ export function SessionTimeoutWarning() {
   );
 }
 
+// SecurityProvider sits outside BrowserRouter. Observe SPA route changes without
+// replacing history methods owned by the router or other consumers.
+function usePathname() {
+  const [pathname, setPathname] = useState(() => typeof window === 'undefined' ? '' : window.location.pathname);
+
+  useEffect(() => {
+    const sync = () => setPathname(window.location.pathname);
+    const navigation = (window as Window & { navigation?: EventTarget }).navigation;
+    navigation?.addEventListener('currententrychange', sync);
+    window.addEventListener('popstate', sync);
+    // Older WebViews lack the Navigation API. React commits route changes under #root.
+    const observer = navigation ? null : new MutationObserver(sync);
+    observer?.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true });
+    sync();
+    return () => {
+      observer?.disconnect();
+      navigation?.removeEventListener('currententrychange', sync);
+      window.removeEventListener('popstate', sync);
+    };
+  }, []);
+
+  return pathname;
+}
+
 export function SecurityStatus() {
   const { securityLevel } = useSecurity();
-  
+  const pathname = usePathname();
+  if (securityLevel === 'medium' && /^\/app(?:\/agents)?\/*$/i.test(pathname)) return null;
+
   if (securityLevel === 'low') return null;
 
   const getSecurityIcon = () => {
