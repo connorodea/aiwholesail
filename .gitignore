@@ -34,3 +34,7 @@ aiwholesail-api/scripts/shadow-compare-output/
 # published_at). Regenerate via:
 #   node scripts/google-ads-setup/lsi-to-blog-keywords.js
 keywords.csv
+
+# Local secrets: never commit (untracked 2026-12-15)
+.env
+aiwholesail-api/.env
